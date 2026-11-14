@@ -2,11 +2,11 @@
 
 ## Title page
 
-**Authors:** [Complete author list before submission]
+**Authors:** Yufeng Zhang, Shuwen Hou, Jingyi Zhang, Fei Teng, Shi Huang
 
 **Affiliations:** [Complete institutional affiliations before submission]
 
-**Corresponding author:** [Name], [institutional address], [email], [ORCID]
+**Corresponding author:** Shi Huang (shihuang@hku.hk); institutional address and ORCID to be confirmed
 
 **Article type:** Brief communication
 

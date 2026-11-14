@@ -2,11 +2,11 @@
 
 ## Title page (full benchmark compendium)
 
-**Authors:** [Complete author list before submission]
+**Authors:** Yufeng Zhang, Shuwen Hou, Jingyi Zhang, Fei Teng, Shi Huang
 
 **Affiliations:** [Complete institutional affiliations before submission]
 
-**Corresponding author:** [Name], [institutional address], [email], [ORCID]
+**Corresponding author:** Shi Huang (shihuang@hku.hk); institutional address and ORCID to be confirmed
 
 **Article type:** Full benchmark compendium (not the Nature Methods submission file)
 

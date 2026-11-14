@@ -7,8 +7,8 @@ lives in the separate [`sk2bGrow`](../sk2bGrow) repository.
 
 ```
 *.docx        the two source design documents (algorithm report, architecture)
-manuscript/   outline and `manuscript.md`, the authoritative manuscript
-manuscript/submission/  formatted review draft for journal submission
+manuscript/   outline and `manuscript.md`, the compact Nature Methods manuscript
+manuscript/submission/  formatted submission draft and archived review draft
 data/         committed benchmark outputs (small TSVs) — the only input to figures & tables
 factorial_benchmark/  count-level factorial simulator, aggregate outputs and Fig. 5/Table 11 code
 figures/      make_figures.py, make_tables.py, style.py
@@ -17,13 +17,14 @@ tables/       generated markdown + TSV (regenerable)
 imports/20261003_sk2bgrow_current/  isolated snapshot imported from the 2026-10-03 sk2bGrow split
 ```
 
-`manuscript/manuscript.md` is authoritative. It follows the BMC/*Microbiome*
-Research-article order (Background, Methods, Results, Discussion, Conclusions,
-Declarations) and embeds the submission figures and tables. The current review
-draft is
-`manuscript/submission/sk2bGrow_Microbiome_submission_draft.docx`; the
+`manuscript/manuscript.md` is authoritative for the Nature Methods Brief
+Communication. `manuscript/manuscript_full_benchmark_20261027.md` is the complete
+benchmark compendium retained for provenance, detailed methods, supplementary
+figures and tables. The current submission draft is
+`manuscript/submission/sk2bGrow_Nature_Methods_submission_draft.docx`; the
 cover-letter and submission states are recorded in `COVER_LETTER.md` and
-`SUBMISSION_CHECKLIST.md`.
+`SUBMISSION_CHECKLIST.md`. The archived BMC/*Microbiome* review draft remains
+available at `manuscript/submission/sk2bGrow_Microbiome_submission_draft.docx`.
 
 The 2026-10-03 snapshot under
 `imports/20261003_sk2bgrow_current/` is a provenance-preserved import of the
@@ -44,8 +45,9 @@ python3 factorial_benchmark/make_factorial_outputs.py
 
 Reads only committed TSVs. No network, no recomputation — the figures are a pure
 function of the committed data, so a reviewer can reproduce every panel without
-rerunning the benchmark or installing the tool. To regenerate the *data*, see
-`benches/zheng2020/` in the code repo; the factorial simulator is in
+rerunning the benchmark or installing the tool. To regenerate the *data*, see the
+provenance-preserved benchmark scripts in
+`imports/20261003_sk2bgrow_current/benches/`; the factorial simulator is in
 `factorial_benchmark/DESIGN.md`.
 
 ## Provenance

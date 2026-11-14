@@ -2,12 +2,13 @@
 
 ## Target journal
 
-- [x] Target journal selected: *Microbiome* (BMC/Springer Nature).
-- [x] Manuscript reordered to BMC Research-article flow: Background, Methods, Results, Discussion, Conclusions.
-- [x] BMC-style Declarations added.
-- [x] Cover letter targeted to *Microbiome*.
+- [x] Target journal selected: *Nature Methods*.
+- [x] Compact manuscript formatted as a Brief Communication; full benchmark compendium retained for provenance and supplementary material.
+- [x] Declarations and separate data/code availability statements added.
+- [x] Cover letter targeted to *Nature Methods*.
 - [x] Reviewer-suggestion worksheet added; at least three candidates included.
-- [ ] Confirm author names, affiliations, ORCID IDs, and corresponding-author details.
+- [x] Record the author list and corresponding-author email: Yufeng Zhang, Shuwen Hou, Jingyi Zhang, Fei Teng, Shi Huang; Shi Huang, shihuang@hku.hk.
+- [ ] Confirm author affiliations, ORCID IDs, and the corresponding author's postal contact details.
 - [ ] Confirm funding statement.
 - [ ] Confirm reviewer institutional emails and conflict checks.
 
@@ -27,18 +28,19 @@
 - [x] Verify Results, figure captions, and table captions use the same primary-grid instance counts.
 - [x] Check that C5 cost, recall, and QC analyses state the exact code policy used.
 - [x] Regenerate all figures and tables after the final C5 update.
-- [x] Render a *Microbiome* review draft to DOCX.
-- [ ] Complete final visual QA after embedding all tables and verifying every page.
+- [x] Render a *Microbiome* review draft to DOCX (archived).
+- [x] Render the current *Nature Methods* draft to DOCX and PDF.
+- [x] Complete visual QA of the current rendered *Nature Methods* draft (25 pages).
 - [ ] Complete a figure/table caption audit against journal length limits.
 
 ## Manuscript packaging
 
 - [x] Add a title-page scaffold.
 - [x] Add keywords and a list of abbreviations.
-- [x] Move data/code availability into BMC Declarations.
+- [x] Move data/code availability into journal Declarations.
 - [ ] Finalize author metadata and CRediT contributions.
 - [ ] Finalize acknowledgements and funding.
-- [ ] Apply final BMC production formatting at revision if requested.
+- [ ] Apply final *Nature Methods* production formatting at revision if requested.
 
 ## Code and data reproducibility
 
@@ -52,4 +54,4 @@
 ## Remaining decisions before submission
 
 - [ ] Confirm whether real-community disease/application data will be added before submission or reserved for follow-up.
-- [ ] Decide whether figures and tables must be embedded at first mention for the initial submission or supplied in the current end-of-document layout, which BMC accepts as a flexible review draft.
+- [ ] Decide whether figures and tables must be embedded at first mention for the initial submission or supplied in the end-of-document layout accepted by the journal.

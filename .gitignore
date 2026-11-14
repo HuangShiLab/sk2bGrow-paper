@@ -5,6 +5,9 @@ __pycache__/
 # Word lock files (created while a .docx is open)
 ~$*
 
+# Local DOCX render/QA artifacts; final PDFs are committed separately.
+manuscript/submission/render_*/
+
 # Large rendering artifacts are reproducible from public_routeB_story.py
 figures/public_routeB_story/public_routeB_story.tiff
 figures/public_routeB_story/public_routeB_story.preview.png
