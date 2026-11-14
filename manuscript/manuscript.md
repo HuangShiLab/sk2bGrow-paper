@@ -16,11 +16,11 @@
 
 ## Summary
 
-Peak-to-trough ratio (PTR) inference from metagenomes is a culture-independent proxy for bacterial growth, but alignment-free sketching discards genomic position and coverage gates return no estimate below roughly 10× per strain. We introduce sk2bGrow, which counts Type IIB restriction-enzyme (2bRAD) anchors with fixed genomic coordinates and estimates replication gradients by coordinate-aware windowed V-fitting. On a measured *Escherichia coli* growth panel, sk2bGrow achieved correlations of r = 0.92 and 0.96 at 1× and 2× coverage, where Pilea's default gates returned no estimate. Density-matched benchmarks show that this gain comes from coordinate-aware fitting rather than landmark choice, although PTR estimates remain compressed at low depth. In faecal metagenomes, sk2bGrow and Pilea showed stable positive bias, and exact deduplication destroyed real-2bRAD PTR signal. In matched saliva shotgun/2bRAD-M time courses, route-B estimates showed exploratory concordance with shotgun estimates (Spearman ρ = 0.40), although strict-quality-control overlap was sparse. Thus coordinate-aware 2bRAD fitting enables shallow-depth growth inference within defined limits.
+Peak-to-trough ratio (PTR) inference from metagenomes is a culture-independent proxy for bacterial growth, but alignment-free sketching discards genomic position and coverage gates return no estimate below roughly 10× per strain. We introduce sk2bGrow, which counts Type IIB restriction-enzyme (2bRAD) anchors with fixed genomic coordinates and estimates replication gradients by coordinate-aware windowed V-fitting. On a measured *Escherichia coli* growth panel, sk2bGrow achieved correlations of r = 0.91 and 0.96 at 1× and 2× coverage, where Pilea's default gates returned no estimate. Density-matched benchmarks show that this gain comes from coordinate-aware fitting rather than landmark choice, although PTR estimates remain compressed at low depth. In faecal metagenomes, sk2bGrow and Pilea showed stable positive bias, and exact deduplication destroyed real-2bRAD PTR signal. In matched saliva shotgun/2bRAD-M time courses, 2bRAD-M estimates showed exploratory concordance with shotgun estimates (Spearman ρ = 0.40), although strict-quality-control overlap was sparse. Thus coordinate-aware 2bRAD fitting enables shallow-depth growth inference within defined limits.
 
 ## Introduction
 
-Metagenomic PTR analysis estimates bacterial replication from the coverage gradient between a chromosome’s origin and terminus. In exponentially growing populations, log₂PTR is proportional to growth rate at a fixed replication period. This signal can therefore link microbial growth to host or environmental states without isolation or marker-based quantification. Sketch-based profiling made the computation scalable: instead of aligning every read to every reference, a method counts a fixed fraction of k-mers and infers PTR from their coverage.
+Metagenomic PTR analysis estimates bacterial replication from the coverage gradient between a chromosome’s origin and terminus [1]. In exponentially growing populations, log₂PTR is proportional to growth rate at a fixed replication period. This signal can therefore link microbial growth to host or environmental states without isolation or marker-based quantification. Dedicated methods infer replication from coverage gradients, replication origins, or landmark statistics [2–5]. Sketch-based profiling made the computation scalable [6,10]: instead of aligning every read to every reference, a method counts a fixed fraction of k-mers and infers PTR from their coverage.
 
 That scalability creates a specific geometric loss. FracMinHash-style sketches retain k-mers without retaining their order. A PTR estimator operating on such a sketch must regress coverage against sorted rank rather than genomic coordinate. The estimate therefore depends strongly on extreme surviving windows and cannot use the origin-to-terminus structure that underlies classical PTR theory. Existing sketch-based methods also impose coverage gates that return no estimate below about 10× per strain, precisely the range in which metagenomic species usually occur.
 
@@ -32,7 +32,7 @@ Our central claim is deliberately restricted. sk2bGrow does not show that 2bRAD 
 
 ### Coordinate-aware fitting recovers isolate PTR at low depth
 
-On a measured *Escherichia coli* growth panel spanning 16 media, sk2bGrow correlated with optical growth rate at r = 0.92 and 0.96 at 1× and 2× coverage; Pilea’s default gates returned no estimate in this regime. Because correlation can miss compressed dynamic range, we also report slope and RMSE against predicted log₂PTR. Estimates at 1× were compressed, and this bias is stated rather than treated as a secondary detail. A replication run-out sample, excluded by the source study’s comparator, served as a negative control: a large PTR here would represent noise rather than a biological gradient. The benchmark included the comparator with gates on and gates off.
+On a measured *Escherichia coli* growth panel spanning 16 media, sk2bGrow correlated with optical growth rate at r = 0.91 and 0.96 at 1× and 2× coverage; Pilea’s default gates returned no estimate in this regime. Because correlation can miss compressed dynamic range, we also report slope and RMSE against predicted log₂PTR. Estimates at 1× were compressed, and this bias is stated rather than treated as a secondary detail. A replication run-out sample, excluded by the source study’s comparator, served as a negative control: a large PTR here would represent noise rather than a biological gradient. The benchmark included the comparator with gates on and gates off.
 
 The panel-size analysis showed a practical plateau. Four to 12 enzymes gave statistically indistinguishable accuracy, whereas the four sparsest enzymes added cost without improving fit. The panel also provided negative-control sensitivity: an origin-to-terminus-inverted enzyme arrangement reduced signal, supporting the use of the coordinate model rather than generic window ordering.
 
@@ -52,13 +52,13 @@ This finding motivates the conservative default: sk2bGrow refuses an unsafe sort
 
 In three deep faecal WMS samples from Sun et al., sk2bGrow applied to WGS and Pilea at default gates showed stable positive bias in log₂PTR and moderate correlation. The observed dynamic range was narrow, so we report bias and limits of agreement alongside correlation. In the same samples, the real 2bRAD arm exposed a process-level failure: exact read deduplication removed the PTR gradient. This result motivates a concrete library-preparation rule for 2bRAD studies and yielded the first per-anchor capture-efficiency estimate for this assay.
 
-We then added a matched saliva WMS/2bRAD-M time course: eight participants sampled at four daytime points. Both routes were profiled against the same 970-genome GTDB species-representative BcgI anchor database. WMS GLM fitting returned 13,123 finite log₂PTR estimates; matched 2bRAD GLM fitting returned 14,040. Shared finite species-time estimates showed moderate concordance between assays (Pearson r = 0.460; Spearman ρ = 0.436). When both members of a pair passed an exploratory robust filter, concordance remained similar (r = 0.418; ρ = 0.403; median absolute difference 0.361 log₂PTR). All 32 participant-time samples had at least one estimate in both assays.
+We then added a matched saliva WMS/2bRAD-M time course: eight participants sampled at four daytime points. Both assays were profiled against the same 970-genome GTDB species-representative BcgI anchor database. WMS GLM fitting returned 13,123 finite log₂PTR estimates; matched 2bRAD GLM fitting returned 14,040. Shared finite species-time estimates showed moderate concordance between assays (Pearson r = 0.460; Spearman ρ = 0.436). When both members of a pair passed an exploratory robust filter, concordance remained similar (r = 0.418; ρ = 0.403; median absolute difference 0.361 log₂PTR). All 32 participant-time samples had at least one estimate in both assays.
 
 This saliva analysis is the most direct real-library test in the study, but it is not absolute PTR calibration. It has no independent growth-rate truth, uses one enzyme, and has only two species-time pairs passing strict QC. It therefore supports exploratory real-library rank concordance in an oral cohort rather than a validation of absolute growth rates.
 
 ### Runtime becomes manageable only after changing matching policy
 
-At full MAG scale, unrestricted mismatch-2 counting was expensive. A k8/mismatch-1 fast mode reduced the measured full-depth C5 sample from 21.17 h to 1.26 h (16.75×), while preserving the same number of finite calls and three of four strict-QC calls. Pilea remained 13.25× faster on this sample. A containment screen removed synthetic false positives, but did not accelerate this high-presence real dataset. These results define the current operating envelope: low-depth 2bRAD data are practical, whereas broad MAG-scale WMS requires explicit matching-policy trade-offs.
+At full MAG scale, unrestricted mismatch-2 counting was expensive. A k8/mismatch-1 fast mode reduced the measured full-depth sample from a rotating biological contactor metagenome (PRJNA974210; Methods §3.6) from 21.17 h to 1.26 h (16.75×), while preserving the same number of finite calls and three of four strict-QC calls. Pilea remained 13.25× faster on this sample. A containment screen removed synthetic false positives, but did not accelerate this high-presence real dataset. These results define the current operating envelope: low-depth 2bRAD data are practical, whereas broad MAG-scale WMS requires explicit matching-policy trade-offs.
 
 ## Discussion
 
@@ -66,7 +66,7 @@ These results reframe the 2bRAD panel as a coordinate-bearing substrate for PTR 
 
 The distinction matters for interpretation. The low-depth gain is real in the benchmarked sense, but compressed PTR estimates mean that correlations should not be read as accurate magnitudes. The run-out control and RMSE/slope reporting guard against mistaking a small correlation for reliable dynamics. Likewise, the negative-control result shows why gate-free output is useful only when accompanied by explicit QC and negative controls.
 
-Real data constrain the claim further. The faecal cohort shows cross-method concordance, the deduplication experiment reveals a library-preparation failure mode, and the matched saliva cohort provides independent WMS/2bRAD concordance in an oral time course. None of these datasets measures true replication directly. The saliva cohort has the strongest matched design but only one enzyme and sparse strict-QC overlap. It supports exploratory assay concordance, not absolute PTR calibration.
+Real data constrain the claim further. The faecal cohort shows cross-method concordance, the deduplication experiment reveals a library-preparation failure mode, and the matched saliva cohort provides independent WMS/2bRAD-M concordance in an oral time course. None of these datasets measures true replication directly. The saliva cohort has the strongest matched design but only one enzyme and sparse strict-QC overlap. It supports exploratory assay concordance, not absolute PTR calibration.
 
 The practical implication is therefore conditional. sk2bGrow is suited to longitudinal 2bRAD studies in which many samples must be profiled at low per-strain depth and relative growth-state changes are of interest. It should be deployed with fragmented-reference QC, shared-anchor reporting, run-out or stationary controls, and explicit uncertainty. Broad MAG-scale WMS remains computationally heavier than sketch-based profiling unless the mismatch policy is relaxed, and even then the method is not yet a replacement for Pilea on speed.
 
@@ -74,10 +74,12 @@ The broader contribution is the design principle: a sketch can preserve position
 
 ## Conclusions
 
-Coordinate-aware V-fitting on 2bRAD anchors extends PTR estimation into a low-coverage regime where sketch-based sorted-rank methods return no estimate. Controlled benchmarks attribute this gain to coordinates rather than landmark source. Real metagenomes show process-level utility and caveats: exact deduplication destroys route-B signal, matched saliva WMS/2bRAD data yield exploratory concordance, and conservative QC remains essential. sk2bGrow therefore provides a validated shallow-depth growth-inference module within clearly stated limits.
+Coordinate-aware V-fitting on 2bRAD anchors extends PTR estimation into a low-coverage regime where sketch-based sorted-rank methods return no estimate. Controlled benchmarks attribute this gain to coordinates rather than landmark source. Real metagenomes show process-level utility and caveats: exact deduplication destroys real-2bRAD signal, matched saliva WMS/2bRAD-M data yield exploratory concordance, and conservative QC remains essential. sk2bGrow therefore provides a validated shallow-depth growth-inference module within clearly stated limits.
 
 
 ## Methods
+
+![**Fig. 1.** Overview and worked example.](../figures/out/fig1_overview.png){width=6.5in}
 
 Every number quoted here is reproduced by archived analysis tables and scripts
 in the paper repository from the inputs in `data/`. Sections 3.5–3.8 and 6
@@ -1075,7 +1077,10 @@ Manuscript, figures and figure code: <https://github.com/HuangShiLab/sk2bGrow-pa
 Figures are a pure function of the tables in `data/` and
 `factorial_benchmark/factorial_long.tsv`; `python3 figures/make_figures.py` and
 `python3 factorial_benchmark/make_factorial_outputs.py` regenerate them with no
-network access and no recomputation from reads.
+network access and no recomputation from reads. Package build versions and
+checksums are recorded in `manuscript/BUILD_PROVENANCE.md` and
+`manuscript/release_manifest.sha256`; two consecutive figure regenerations were
+byte-identical under `SOURCE_DATE_EPOCH=0`.
 Review-response provenance is in `data/m1_signed/`: the final primary A/B/E grid
 (`hpc_singlepass_grid_results.tsv`), its summary
 (`hpc_singlepass_grid_summary.tsv`), and the rejected residual-GC diagnostic
@@ -1126,12 +1131,14 @@ Not applicable.
 
 1. Korem T, Zeevi D, Suez J, et al. Growth dynamics of gut microbiota in health and disease inferred from single metagenomic samples. *Science*. 2015;349(6252):1101–1106. doi:[10.1126/science.aac4812](https://doi.org/10.1126/science.aac4812)
 2. Brown CT, Olm MR, Thomas BC, Banfield JF. Measurement of bacterial replication rates in microbial communities. *Nature Biotechnology*. 2016;34(12):1256–1263. doi:[10.1038/nbt.3704](https://doi.org/10.1038/nbt.3704)
-3. Joseph TA, Chlenski P, Litman A, Korem T, Pe'er I. Accurate and robust inference of microbial growth dynamics from metagenomic sequencing reveals personalized growth rates. *Genome Research*. 2022;32(3):558–568. doi:[10.1101/gr.275533.121](https://doi.org/10.1101/gr.275533.121)
-4. Chen X, Xu X, Zhang T. Pilea: profiling bacterial growth dynamics from metagenomes with sketching. *Microbiome*. 2026;14(1):128. doi:[10.1186/s40168-026-02374-0](https://doi.org/10.1186/s40168-026-02374-0)
-5. Wang S, Meyer E, McKay JK, Matz MV. 2b-RAD: a simple and flexible method for genome-wide genotyping. *Nature Methods*. 2012;9(8):808–810. doi:[10.1038/nmeth.2023](https://doi.org/10.1038/nmeth.2023)
-6. Hess MK, Rowe SJ, Van Stijn TC, Henry HM, Hickey SM, Brauning R, Hess AM, Clark SL, McEwan JC, Rowe SJ. A restriction enzyme reduced representation sequencing approach for low-cost, high-throughput metagenome profiling. *PLOS ONE*. 2020;15(4):e0219882. doi:[10.1371/journal.pone.0219882](https://doi.org/10.1371/journal.pone.0219882)
-7. Sun Z, et al. Species-resolved sequencing of low-biomass or degraded microbiomes using 2bRAD-M. *Genome Biology*. 2022;23:36. doi:[10.1186/s13059-021-02576-9](https://doi.org/10.1186/s13059-021-02576-9)
-8. Irber L, Brooks PT, Reiter T, Pierce-Ward NT, Hera MR, Brown CT. Lightweight compositional analysis of metagenomes with FracMinHash and minimum metagenome covers. *bioRxiv*. 2022. doi:[10.1101/2022.01.11.475838](https://doi.org/10.1101/2022.01.11.475838)
+3. Emiola A, Oh J. High throughput in situ metagenomic measurement of bacterial replication at ultra-low sequencing coverage. *Nature Communications*. 2018;9:4956. doi:[10.1038/s41467-018-07240-8](https://doi.org/10.1038/s41467-018-07240-8)
+4. Gao Y, Li H. Quantifying and comparing bacterial growth dynamics in multiple metagenomic samples. *Nature Methods*. 2018;15(12):1041–1044. doi:[10.1038/s41592-018-0182-0](https://doi.org/10.1038/s41592-018-0182-0)
+5. Joseph TA, Chlenski P, Litman A, Korem T, Pe'er I. Accurate and robust inference of microbial growth dynamics from metagenomic sequencing reveals personalized growth rates. *Genome Research*. 2022;32(3):558–568. doi:[10.1101/gr.275533.121](https://doi.org/10.1101/gr.275533.121)
+6. Chen X, Xu X, Zhang T. Pilea: profiling bacterial growth dynamics from metagenomes with sketching. *Microbiome*. 2026;14(1):128. doi:[10.1186/s40168-026-02374-0](https://doi.org/10.1186/s40168-026-02374-0)
+7. Wang S, Meyer E, McKay JK, Matz MV. 2b-RAD: a simple and flexible method for genome-wide genotyping. *Nature Methods*. 2012;9(8):808–810. doi:[10.1038/nmeth.2023](https://doi.org/10.1038/nmeth.2023)
+8. Hess MK, Rowe SJ, Van Stijn TC, Henry HM, Hickey SM, Brauning R, Hess AM, Clark SL, McEwan JC, Rowe SJ. A restriction enzyme reduced representation sequencing approach for low-cost, high-throughput metagenome profiling. *PLOS ONE*. 2020;15(4):e0219882. doi:[10.1371/journal.pone.0219882](https://doi.org/10.1371/journal.pone.0219882)
+9. Sun Z, et al. Species-resolved sequencing of low-biomass or degraded microbiomes using 2bRAD-M. *Genome Biology*. 2022;23:36. doi:[10.1186/s13059-021-02576-9](https://doi.org/10.1186/s13059-021-02576-9)
+10. Irber L, Brooks PT, Reiter T, Pierce-Ward NT, Hera MR, Brown CT. Lightweight compositional analysis of metagenomes with FracMinHash and minimum metagenome covers. *bioRxiv*. 2022. doi:[10.1101/2022.01.11.475838](https://doi.org/10.1101/2022.01.11.475838)
 
 **Table 14. Matched saliva WMS/2bRAD-M time-course concordance.**
 
@@ -1150,4 +1157,4 @@ absolute PTR accuracy.
 
 ## Supplementary information
 
-Supplementary Figures S1-S9 and Supplementary Tables S1-S14 are provided in `manuscript/manuscript_full_benchmark_20261027.md`. Machine-readable tables and analysis scripts are in `tables/`, `data/`, `analysis/` and `factorial_benchmark/`.
+The complete benchmark compendium in `manuscript/manuscript_full_benchmark_20261027.md` provides the supplementary record using that file's own labels: Figures 1–9 and Tables 1–14. Machine-readable tables and analysis scripts are in `tables/`, `data/`, `analysis/` and `factorial_benchmark/`.

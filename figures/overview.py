@@ -162,7 +162,11 @@ def panel_c(ax, w, ransac):
 
 
 def panel_d(ax, pe, out, truth):
-    """Forest plot: 16 independent measurement channels, then fusion."""
+    """Forest plot: 16 enzyme-specific channels, then fusion.
+
+    Bsp24I sites are contained in CjePI sites, so these channels are not
+    fully independent; the panel supplies at most about 15 independent strata.
+    """
     pe = pe.sort_values('n_anchors').reset_index(drop=True)
     y = np.arange(len(pe))
     fused = float(out['log2(PTR)'].iloc[0])
@@ -186,7 +190,8 @@ def panel_d(ax, pe, out, truth):
             f'I² = {float(out["enzyme_i2"].iloc[0]):.2f}, {model} effects'
             + (f';  - - -  measured {truth:.2f}' if np.isfinite(truth) else ''),
             transform=ax.transAxes, fontsize=6.6, color=INK2, ha='left', va='center')
-    ax.set_title('16 enzymes = 16 strata', fontsize=8.6, color=INK, pad=4)
+    ax.set_title('16 enzyme strata; ≤15 independent', fontsize=8.6,
+                 color=INK, pad=4)
     ax.text(-0.46, 1.14, 'd', transform=ax.transAxes, fontsize=11, fontweight='bold', color=INK, va='top')
 
 

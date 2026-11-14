@@ -12,3 +12,6 @@ manuscript/submission/render_*/
 figures/public_routeB_story/public_routeB_story.tiff
 figures/public_routeB_story/public_routeB_story.preview.png
 figures/public_routeB_story/public_routeB_story.collision-audit.pdf
+
+# Local paper-build environment
+.venv/

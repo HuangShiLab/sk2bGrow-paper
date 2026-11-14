@@ -30,7 +30,7 @@
 - [x] Regenerate all figures and tables after the final C5 update.
 - [x] Render a *Microbiome* review draft to DOCX (archived).
 - [x] Render the current *Nature Methods* draft to DOCX and PDF.
-- [x] Complete visual QA of the current rendered *Nature Methods* draft (25 pages).
+- [x] Complete visual QA of the current rendered *Nature Methods* draft (26 pages, with Fig. 1 embedded).
 - [ ] Complete a figure/table caption audit against journal length limits.
 
 ## Manuscript packaging
@@ -38,6 +38,7 @@
 - [x] Add a title-page scaffold.
 - [x] Add keywords and a list of abbreviations.
 - [x] Move data/code availability into journal Declarations.
+- [x] Record package build versions and SHA-256 checksums for core source tables, figures and submission binaries.
 - [ ] Finalize author metadata and CRediT contributions.
 - [ ] Finalize acknowledgements and funding.
 - [ ] Apply final *Nature Methods* production formatting at revision if requested.
@@ -54,4 +55,4 @@
 ## Remaining decisions before submission
 
 - [ ] Confirm whether real-community disease/application data will be added before submission or reserved for follow-up.
-- [ ] Decide whether figures and tables must be embedded at first mention for the initial submission or supplied in the end-of-document layout accepted by the journal.
+- [x] Embed cited compact-manuscript Figure 1; retain the complete compendium as the numbered Figures 1–9/Tables 1–14 package.

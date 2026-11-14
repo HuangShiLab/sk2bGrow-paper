@@ -8,7 +8,8 @@ lives in the separate [`sk2bGrow`](../sk2bGrow) repository.
 ```
 *.docx        the two source design documents (algorithm report, architecture)
 manuscript/   outline and `manuscript.md`, the compact Nature Methods manuscript
-manuscript/submission/  formatted submission draft and archived review draft
+manuscript/submission/  formatted submission draft
+manuscript/archive/     superseded historical submission drafts
 data/         committed benchmark outputs (small TSVs) — the only input to figures & tables
 factorial_benchmark/  count-level factorial simulator, aggregate outputs and Fig. 5/Table 11 code
 figures/      make_figures.py, make_tables.py, style.py
@@ -23,8 +24,10 @@ benchmark compendium retained for provenance, detailed methods, supplementary
 figures and tables. The current submission draft is
 `manuscript/submission/sk2bGrow_Nature_Methods_submission_draft.docx`; the
 cover-letter and submission states are recorded in `COVER_LETTER.md` and
-`SUBMISSION_CHECKLIST.md`. The archived BMC/*Microbiome* review draft remains
-available at `manuscript/submission/sk2bGrow_Microbiome_submission_draft.docx`.
+`SUBMISSION_CHECKLIST.md`. The superseded BMC/*Microbiome* review draft is
+kept for provenance at
+`manuscript/archive/sk2bGrow_Microbiome_submission_draft.docx`, outside the
+formal submission directory.
 
 The 2026-10-03 snapshot under
 `imports/20261003_sk2bgrow_current/` is a provenance-preserved import of the
@@ -39,13 +42,16 @@ manuscript, not with the installable tool.
 ## Regenerating
 
 ```bash
-python3 figures/make_figures.py
-python3 factorial_benchmark/make_factorial_outputs.py
+SOURCE_DATE_EPOCH=0 python3 figures/make_figures.py
+SOURCE_DATE_EPOCH=0 python3 factorial_benchmark/make_factorial_outputs.py
+scripts/build_submission.sh
+shasum -a 256 -c manuscript/release_manifest.sha256
 ```
 
-Reads only committed TSVs. No network, no recomputation — the figures are a pure
-function of the committed data, so a reviewer can reproduce every panel without
-rerunning the benchmark or installing the tool. To regenerate the *data*, see the
+Figure commands read only committed TSVs: no network access and no
+recomputation from reads. The build script additionally checks the pinned
+Python/Pandoc/LibreOffice versions, rebuilds DOCX/PDF, and writes the checksum
+manifest; see `manuscript/BUILD_PROVENANCE.md`. To regenerate the *data*, see the
 provenance-preserved benchmark scripts in
 `imports/20261003_sk2bgrow_current/benches/`; the factorial simulator is in
 `factorial_benchmark/DESIGN.md`.
