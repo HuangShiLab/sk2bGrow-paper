@@ -10,7 +10,8 @@ The manuscript separates two deliberately distinct environments:
    implementation commits listed in the manuscript.
 2. **Paper-figure/package state.** All committed figures and this submission
    package were regenerated locally from committed aggregate tables on
-   2026-11-14 with the versions below. This state does **not** rerun sequencing
+   2026-12-13 after adding the Hunter et al. PTR-mortality interpretation
+   boundary, with the versions below. This state does **not** rerun sequencing
    analysis from raw reads.
 
 ## Paper-package lock
