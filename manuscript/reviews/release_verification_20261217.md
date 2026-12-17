@@ -26,3 +26,13 @@ This round hardened the reviewed submission candidate without changing manuscrip
 4. Persistent Zenodo/archival DOIs for exact code and paper snapshots.
 5. MIxS-compliant metadata crosswalk.
 6. All-author approval and APC/institutional agreement.
+
+## Round 3 addendum: dataset citations (2026-12-17)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Public dataset metadata retrieval | PASS | NCBI EFetch titles verified for PRJNA615952, PRJNA689204, PRJNA974210 and PRJNA1131785. |
+| Dataset citation placement | PASS | Availability section cites PRJNA615952 as [12], PRJNA689204 as [13], PRJNA974210 as [14] and PRJNA1131785 as [15]. |
+| Reference order after data citations | PASS | References 1–15 are consecutive and first-use order is identical. |
+| Rendered PDF verification | PASS | Main PDF contains all four BioProject identifiers, URLs and access dates. |
+| Package integrity after rebuild | PASS | 46-entry SHA-256 manifest verified; both DOCX files parsed as OpenXML. |

@@ -1103,7 +1103,7 @@ Not applicable.
 
 ### Availability of data and materials
 
-**Public sequencing data.** The datasets analysed during the current study are available from the NCBI BioProject archive: PRJNA615952 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA615952>), PRJNA689204 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA689204>), PRJNA974210 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA974210>) and PRJNA1131785 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1131785>). Sample-level accession manifests and the identifiers used in this manuscript are provided in the analysis repository.
+**Public sequencing data.** The datasets analysed during the current study are available from the NCBI BioProject archive: PRJNA615952 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA615952>) [12], PRJNA689204 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA689204>) [13], PRJNA974210 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA974210>) [14] and PRJNA1131785 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1131785>) [15]. Sample-level accession manifests and the identifiers used in this manuscript are provided in the analysis repository.
 
 **Processed results, metadata and scripts.** Aggregate benchmark tables, figure inputs, manifests and analysis scripts are available at <https://github.com/HuangShiLab/sk2bGrow-paper>. Count-level factorial inputs are in `factorial_benchmark/`; matched saliva WMS/2bRAD metadata and analysis scripts are in `analysis/saliva_wms_routeA_20261020/`; figure/table regeneration scripts are in `figures/`, `factorial_benchmark/` and `scripts/`. The exact code and processed-data snapshot used for submission requires a versioned archival DOI before submission.
 
@@ -1153,6 +1153,10 @@ Not applicable.
 9. Sun Z, et al. Species-resolved sequencing of low-biomass or degraded microbiomes using 2bRAD-M. *Genome Biology*. 2022;23:36. doi:[10.1186/s13059-021-02576-9](https://doi.org/10.1186/s13059-021-02576-9)
 10. Hunter M, Ghezzi H, Jain A, He J, Tropini C. Cell death and growth dynamics shape DNA-replication-based estimates of microbial growth. *The ISME Journal*. 2026. doi:[10.1093/ismejo/wrag295](https://doi.org/10.1093/ismejo/wrag295)
 11. Irber L, Brooks PT, Reiter T, Pierce-Ward NT, Hera MR, Brown CT. Lightweight compositional analysis of metagenomes with FracMinHash and minimum metagenome covers. *bioRxiv*. 2022. doi:[10.1101/2022.01.11.475838](https://doi.org/10.1101/2022.01.11.475838)
+12. NCBI BioProject. PRJNA615952: *Escherichia coli* raw sequence reads. https://www.ncbi.nlm.nih.gov/bioproject/PRJNA615952. Accessed 17 Dec 2026.
+13. NCBI BioProject. PRJNA689204: species-resolved sequencing of low-biomass or degraded microbiomes using 2bRAD-M. https://www.ncbi.nlm.nih.gov/bioproject/PRJNA689204. Accessed 17 Dec 2026.
+14. NCBI BioProject. PRJNA974210: exhaustive understanding of rotating biological contactor microbiomes. https://www.ncbi.nlm.nih.gov/bioproject/PRJNA974210. Accessed 17 Dec 2026.
+15. NCBI BioProject. PRJNA1131785: next-generation sequencing of highly host-contaminated mock samples and saliva samples. https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1131785. Accessed 17 Dec 2026.
 
 
 **Table 14. Matched saliva WMS/2bRAD-M time-course concordance.**
