@@ -1,0 +1,19 @@
+{
+  "generated": "2026-12-17",
+  "projects": [
+    "PRJNA615952",
+    "PRJNA689204",
+    "PRJNA974210",
+    "PRJNA1131785"
+  ],
+  "rows": 93,
+  "unique_samples": 61,
+  "missing_recommended_field_counts": {
+    "environment_biome": 93,
+    "environment_feature": 93,
+    "environment_material": 93,
+    "latitude_longitude": 17,
+    "source_material_id": 29
+  },
+  "status": "PUBLIC_METADATA_CROSSWALK_GENERATED_NOT_FULL_MIXS"
+}

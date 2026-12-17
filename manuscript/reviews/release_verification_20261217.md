@@ -36,3 +36,15 @@ This round hardened the reviewed submission candidate without changing manuscrip
 | Reference order after data citations | PASS | References 1–15 are consecutive and first-use order is identical. |
 | Rendered PDF verification | PASS | Main PDF contains all four BioProject identifiers, URLs and access dates. |
 | Package integrity after rebuild | PASS | 46-entry SHA-256 manifest verified; both DOCX files parsed as OpenXML. |
+
+## Round 3 addendum: public-record MIxS crosswalk (2026-12-17)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Crosswalk creation | PASS | `scripts/build_mixs_crosswalk.py` queried public ENA records and wrote 93 run-level rows representing 61 unique BioSamples. |
+| Project coverage | PASS | PRJNA615952, PRJNA689204, PRJNA974210 and PRJNA1131785. |
+| Assay coverage | PASS | 17 Zheng runs, 3 Sun runs, 9 contactor runs, 32 matched saliva WMS runs and 32 matched saliva 2bRAD runs. |
+| No invented metadata | PASS | Public fields are mapped; absent environment biome/feature/material and other missing fields are explicitly marked `MISSING`. |
+| Additional file integration | PASS | Main manuscript cites and lists Additional file 2; rebuilt PDF contains the crosswalk statement. |
+| Artifact integrity | PASS | SHA-256SUMS validates the crosswalk; the 49-artifact release manifest verifies. |
+| Compliance status | PARTLY DONE | The crosswalk is generated, but full MIxS compliance still requires author completion of missing fields. |

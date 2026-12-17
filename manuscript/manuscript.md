@@ -1118,7 +1118,8 @@ Not applicable.
 - License: [license file and identifier required before submission]
 - Any restrictions to use by non-academics: none reported, subject to confirmation of the license
 
-**Metadata standard.** Public repository metadata identify the sequenced samples. A MIxS-compliant metadata crosswalk for all manuscript sample identifiers is required before submission to satisfy Microbiome data policies.
+**Metadata standard.** Public repository metadata identify the sequenced samples. A public-record MIxS crosswalk for 93 sequencing runs representing 61 unique BioSamples is provided in Additional file 2. The crosswalk maps existing ENA/SRA fields to MIxS-compatible terms and explicitly flags fields that remain absent from public metadata, including environment biome/feature/material and some latitude/longitude or source-material identifiers. Completion and author verification of those missing fields are required before submission.
+
 
 ### Competing interests
 
@@ -1181,3 +1182,9 @@ absolute PTR accuracy.
 - File format: PDF and editable DOCX source
 - Title: sk2bGrow benchmark compendium
 - Description: Complete supplementary record, including Figures S1–S9 and Tables S1–S14. The compendium provides full accuracy grids, comparator configurations, fragmentation and landmark-source experiments, real-metagenome analyses, factorial decomposition, panel-design data, QC and computational-cost measurements.
+
+**Additional file 2**
+
+- File format: CSV
+- Title: sk2bGrow public-record MIxS metadata crosswalk
+- Description: Crosswalk for 93 ENA/SRA runs and 61 unique BioSamples from the four public sequencing projects. Existing public fields are mapped to MIxS-compatible terms; missing recommended MIxS fields are explicitly marked MISSING rather than inferred.
