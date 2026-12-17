@@ -1,0 +1,28 @@
+# Release-state verification, round 3 (2026-12-17)
+
+## Scope
+
+This round hardened the reviewed submission candidate without changing manuscript claims. It verifies that the exact reviewed state is externally accessible while preserving the unresolved administrative and archival blockers.
+
+## Verified state
+
+| Check | Result | Evidence |
+|---|---|---|
+| Working tree clean | PASS | `git status --short` returned no tracked changes before push. |
+| Remote branch non-divergent before push | PASS | `git rev-list --left-right --count origin/main...main` returned `0 6`. |
+| Sensitive-content scan | PASS | PCRE2 scan found no 18-digit identity-card pattern, AWS access-key pattern, or private-key marker. |
+| Artifact integrity | PASS | 46-entry SHA-256 manifest verified successfully. |
+| DOCX integrity | PASS | Both main and Additional file 1 `word/document.xml` parsed as OpenXML. |
+| Branch push | PASS | GitHub accepted `05ebe5f..ca9f804  main -> main`. |
+| Local/remote identity | PASS | Local `main` and `origin/main` both resolve to `ca9f8043277075940972ec0eb30a341604bfbc5f`. |
+| Candidate tag | PASS | `submission-candidate-2026-12-17-ca9f804` was pushed and verified with `git ls-remote`. |
+| External submission | NOT PERFORMED | No journal submission occurred. |
+
+## Remaining release blockers
+
+1. Author affiliations, emails, ORCIDs, funding, CRediT, and acknowledgements.
+2. Saliva ethics committee and protocol/consent statement.
+3. Code licence confirmation.
+4. Persistent Zenodo/archival DOIs for exact code and paper snapshots.
+5. MIxS-compliant metadata crosswalk.
+6. All-author approval and APC/institutional agreement.
