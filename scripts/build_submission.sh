@@ -17,15 +17,31 @@ actual_soffice="$("$SOFFICE" --version | head -1)"
 
 SOURCE_DATE_EPOCH=0 "$PY" "$ROOT/figures/make_figures.py"
 SOURCE_DATE_EPOCH=0 "$PY" "$ROOT/factorial_benchmark/make_factorial_outputs.py"
+main_stem='sk2bGrow_Microbiome_methodology_submission_draft'
+additional_stem='sk2bGrow_Microbiome_additional_file_1'
+out_dir="$ROOT/manuscript/submission"
+reference_doc="$ROOT/manuscript/styles/microbiome_reference.docx"
+
 "$PANDOC" "$ROOT/manuscript/manuscript.md" \
   --from markdown+pipe_tables \
   --to docx \
   --standalone \
   --embed-resources \
-  --resource-path="$ROOT/manuscript" \
-  --output="$ROOT/manuscript/submission/sk2bGrow_Nature_Methods_submission_draft.docx"
-out_dir="$ROOT/manuscript/submission"
+  --resource-path="$ROOT/manuscript:$ROOT" \
+  --reference-doc="$reference_doc" \
+  --output="$out_dir/$main_stem.docx"
 "$SOFFICE" --headless --convert-to pdf --outdir "$out_dir" \
-  "$out_dir/sk2bGrow_Nature_Methods_submission_draft.docx" >/dev/null
+  "$out_dir/$main_stem.docx" >/dev/null
+
+"$PANDOC" "$ROOT/manuscript/manuscript_full_benchmark_20261027.md" \
+  --from markdown+pipe_tables \
+  --to docx \
+  --standalone \
+  --embed-resources \
+  --resource-path="$ROOT/manuscript:$ROOT" \
+  --reference-doc="$reference_doc" \
+  --output="$out_dir/$additional_stem.docx"
+"$SOFFICE" --headless --convert-to pdf --outdir "$out_dir" \
+  "$out_dir/$additional_stem.docx" >/dev/null
 "$PY" "$ROOT/scripts/make_release_manifest.py"
 printf 'submission DOCX and PDF rebuilt\n'

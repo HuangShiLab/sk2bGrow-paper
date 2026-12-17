@@ -1,0 +1,14 @@
+finding_id,review_round,action,status,evidence,notes
+MC1.1,round1,Obtain author ethics funding licence and archive metadata,blocked,manuscript/manuscript.md,Authors must provide affiliations emails ORCIDs ethics protocol funding CRediT acknowledgements; Zenodo DOI and licence cannot be invented
+MC1.2,round1,Build formal Additional file 1,done,scripts/build_submission.sh; manuscript/submission/sk2bGrow_Microbiome_additional_file_1.docx; manuscript/submission/sk2bGrow_Microbiome_additional_file_1.pdf,Additional file now listed in manuscript and built as editable DOCX plus review PDF
+MC1.3,round1,Add evidence pointers to Results,done,manuscript/manuscript.md,Primary Results now cite Additional file figures and tables including saliva Table S14
+MC1.4,round1,Remove em-dash connectors,done,manuscript/manuscript.md; manuscript/manuscript_full_benchmark_20261027.md,Automated scan reports zero em-dash characters in both Markdown sources
+MC1.5,round1,Improve availability statement,partly_done,manuscript/manuscript.md,Public BioProjects processed tables metadata scripts software fields added; DOI licence and MIxS crosswalk remain blocked
+MC1.6,round1,Apply double spacing line numbers and page numbers,done,manuscript/styles/microbiome_reference.docx; manuscript/submission/sk2bGrow_Microbiome_methodology_submission_draft.pdf,Rendered PDF page 1 visually inspected and shows continuous line numbering page number and double spacing
+MC1.7,round1,Remove internal C1 C5 and route labels,done,manuscript/manuscript.md; manuscript/manuscript_full_benchmark_20261027.md,Reader-facing labels replaced by descriptive dataset and assay terms
+MC1.8,round1,Remove priority claim,done,manuscript/manuscript.md; manuscript/manuscript_full_benchmark_20261027.md,Unqualified first claims removed
+MC1.9,round1,Make Figure 1 caption self-contained,done,manuscript/manuscript.md,Caption now states method conclusion and defines panels a-d
+MC1.10,round1,Condense process identifiers in Methods,done,manuscript/manuscript.md,Methods points to archived logs and manifests instead of listing multiple job IDs in prose
+MC1.11,round1,Rename target outputs for Microbiome,done,scripts/build_submission.sh; scripts/make_release_manifest.py,Main and additional artifacts now use Microbiome names
+NEW1,round1,Document LLM assistance,done,manuscript/manuscript.md,Microbiome-required disclosure added under Methods
+NEW2,round1,Complete supplementary table sequence,done,manuscript/manuscript_full_benchmark_20261027.md,Table S13 inventory added so figures S1-S9 and tables S1-S14 are complete

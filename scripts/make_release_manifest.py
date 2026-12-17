@@ -17,8 +17,10 @@ PATHS = [
     *sorted((ROOT / 'figures' / 'out').glob('*.pdf')),
     ROOT / 'manuscript' / 'manuscript.md',
     ROOT / 'manuscript' / 'manuscript_full_benchmark_20261027.md',
-    ROOT / 'manuscript' / 'submission' / 'sk2bGrow_Nature_Methods_submission_draft.docx',
-    ROOT / 'manuscript' / 'submission' / 'sk2bGrow_Nature_Methods_submission_draft.pdf',
+    ROOT / 'manuscript' / 'submission' / 'sk2bGrow_Microbiome_methodology_submission_draft.docx',
+    ROOT / 'manuscript' / 'submission' / 'sk2bGrow_Microbiome_methodology_submission_draft.pdf',
+    ROOT / 'manuscript' / 'submission' / 'sk2bGrow_Microbiome_additional_file_1.docx',
+    ROOT / 'manuscript' / 'submission' / 'sk2bGrow_Microbiome_additional_file_1.pdf',
 ]
 
 

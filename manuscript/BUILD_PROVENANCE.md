@@ -4,15 +4,16 @@
 
 The manuscript separates two deliberately distinct environments:
 
-1. **Benchmark state.** The biological benchmarks recorded in Methods §7 were
+1. **Benchmark state.** The biological benchmarks recorded in Methods §8 were
    produced on their stated hosts (including the internal SLURM cluster and
    laptop runs), with Python 3.12.4 where reported, Rust 1.92.0, SLURM jobs and
    implementation commits listed in the manuscript.
 2. **Paper-figure/package state.** All committed figures and this submission
    package were regenerated locally from committed aggregate tables on
-   2026-12-13 after adding the Hunter et al. PTR-mortality interpretation
-   boundary, with the versions below. This state does **not** rerun sequencing
-   analysis from raw reads.
+   2026-12-17 after converting the main manuscript to Microbiome
+   methodology-article formatting and adding the PTR-mortality
+   interpretation boundary, with the versions below. This state does
+   **not** rerun sequencing analysis from raw reads.
 
 ## Paper-package lock
 
@@ -23,6 +24,7 @@ The manuscript separates two deliberately distinct environments:
 - Conda-style environment: `environment-paper.yml`
 - Pandoc: 3.10.2
 - PDF conversion: LibreOffice 26.8.1.1 (AARCH64)
+- Review-friendly DOCX/PDF styling: double spacing, continuous line numbers and page numbers via `manuscript/styles/microbiome_reference.docx`
 
 ## Deterministic figure check
 

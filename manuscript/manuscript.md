@@ -8,80 +8,43 @@
 
 **Corresponding author:** Shi Huang (shihuang@hku.hk); institutional address and ORCID to be confirmed
 
-**Article type:** Brief communication
+**Article type:** Methodology article
 
-**Target journal:** *Nature Methods*
+**Target journal:** *Microbiome*
 
 **Running title:** Coordinate-aware PTR estimation from 2bRAD anchors
 
-## Summary
+## Abstract
 
-Metagenomic peak-to-trough ratio (PTR) inference measures cellular DNA-replication activity; it is a culture-independent proxy for bacterial growth under balanced growth, although cell death and physiological transitions can decouple it from change in viable-cell abundance. Alignment-free sketching discards genomic position, and coverage gates return no estimate below roughly 10× per strain. We introduce sk2bGrow, which counts Type IIB restriction-enzyme (2bRAD) anchors with fixed genomic coordinates and estimates replication gradients by coordinate-aware windowed V-fitting. On a measured *Escherichia coli* growth panel, sk2bGrow achieved correlations of r = 0.91 and 0.96 at 1× and 2× coverage, where Pilea's default gates returned no estimate. Density-matched benchmarks show that this gain comes from coordinate-aware fitting rather than landmark choice, although PTR estimates remain compressed at low depth. In faecal metagenomes, sk2bGrow and Pilea showed stable positive bias, and exact deduplication destroyed real-2bRAD PTR signal. In matched saliva shotgun/2bRAD-M time courses, 2bRAD-M estimates showed exploratory concordance with shotgun estimates (Spearman ρ = 0.40), although strict-quality-control overlap was sparse. Thus coordinate-aware 2bRAD fitting enables shallow-depth replication-state inference within defined limits.
+### Background
 
-## Introduction
+Peak-to-trough ratio (PTR) analysis measures cellular DNA-replication activity and can serve as a culture-independent proxy for bacterial growth under balanced growth. Alignment-free sketching discards genomic position, and coverage gates often return no estimate below roughly 10× per strain. We developed sk2bGrow to test whether coordinate-aware Type IIB restriction-enzyme (2bRAD) anchors make PTR estimation feasible at shallow sequencing depth.
 
-Metagenomic PTR analysis estimates bacterial DNA replication from the gradient between a chromosome’s origin and terminus [1]. In exponentially growing populations, log₂PTR is proportional to growth rate at a fixed replication period. This signal can therefore link cellular replication state to host or environmental states without isolation or marker-based quantification. Dedicated methods infer replication from coverage gradients, replication origins, or landmark statistics [2–5]. Sketch-based profiling made the computation scalable [6]: instead of aligning every read to every reference, a method counts a fixed fraction of k-mers and infers PTR from their coverage. Related 2bRAD-family protocols generate coordinate-bearing reduced-representation libraries [7–9]. PTR is not, however, a direct viability measurement: appreciable cell death, heterogeneous survival, lag, or abrupt growth arrest can decouple PTR from change in viable-cell abundance [10].
+### Results
+
+On a measured *Escherichia coli* growth panel, sk2bGrow achieved correlations of r = 0.91 and 0.96 with optical growth rate at 1× and 2× coverage, where Pilea's default gates returned no estimate. Density-matched benchmarks showed that this gain came from coordinate-aware fitting rather than landmark choice, although estimates remained compressed at low depth. In faecal metagenomes, sk2bGrow and Pilea showed stable positive bias, and exact deduplication destroyed real-2bRAD PTR signal. In matched saliva shotgun/2bRAD-M time courses, 2bRAD-M estimates showed exploratory concordance with shotgun estimates (Spearman ρ = 0.40), although strict-quality-control overlap was sparse.
+
+### Conclusions
+
+Coordinate-aware 2bRAD fitting extends PTR estimation into a shallow-depth regime within defined limits. The estimates should be interpreted as DNA-replication state rather than net change in viable-cell abundance, particularly where mortality or physiological transitions are plausible.
+
+### Keywords
+
+peak-to-trough ratio; bacterial DNA replication; 2bRAD; metagenomics; shallow-depth sequencing; microbial growth dynamics; coordinate-aware fitting
+
+## Background
+
+Metagenomic peak-to-trough ratio (PTR) analysis estimates bacterial DNA replication from the gradient between a chromosome’s origin and terminus [1]. In exponentially growing populations, log₂PTR is proportional to growth rate at a fixed replication period. This signal can therefore link cellular replication state to host or environmental states without isolation or marker-based quantification. Dedicated methods infer replication from coverage gradients, replication origins, or landmark statistics [2–5]. Sketch-based profiling made the computation scalable [6]: instead of aligning every read to every reference, a method counts a fixed fraction of k-mers and infers PTR from their coverage. Related type IIB restriction-enzyme reduced-representation (2bRAD)-family protocols generate coordinate-bearing reduced-representation libraries [7–9]. PTR is not, however, a direct viability measurement: appreciable cell death, heterogeneous survival, lag, or abrupt growth arrest can decouple PTR from change in viable-cell abundance [10].
 
 That scalability creates a specific geometric loss. FracMinHash-style sketches [11] retain k-mers without retaining their order. A PTR estimator operating on such a sketch must regress coverage against sorted rank rather than genomic coordinate. The estimate therefore depends strongly on extreme surviving windows and cannot use the origin-to-terminus structure that underlies classical PTR theory. Existing sketch-based methods also impose coverage gates that return no estimate below about 10× per strain, precisely the range in which metagenomic species usually occur.
 
 Type IIB restriction-enzyme anchors provide a different type of sketch. Each enzyme recognises a short motif and excises tags whose coordinates are determined before sequencing. A panel of such enzymes therefore supplies position-aware, reproducible loci; if the tags are physically generated by a 2bRAD protocol, the computational anchor set is also experimentally realizable. We developed sk2bGrow to test whether this position, rather than the number or identity of retained sequences, is the key to PTR inference at low depth.
 
-Our central claim is deliberately restricted. sk2bGrow does not show that 2bRAD anchors are inherently more accurate than a FracMinHash sketch. Instead, it shows that coordinate-aware V-fitting can extract growth signal at 1–2× coverage, that density-matched landmarks do not explain the improvement, and that real WMS, 2bRAD and matched WMS/2bRAD data expose both the value and the limits of the method.
-
-## Results
-
-### Coordinate-aware fitting recovers isolate PTR at low depth
-
-On a measured *Escherichia coli* growth panel spanning 16 media, sk2bGrow correlated with optical growth rate at r = 0.91 and 0.96 at 1× and 2× coverage; Pilea’s default gates returned no estimate in this regime. Because correlation can miss compressed dynamic range, we also report slope and RMSE against predicted log₂PTR. Estimates at 1× were compressed, and this bias is stated rather than treated as a secondary detail. A replication run-out sample, excluded by the source study’s comparator, served as a negative control: a large PTR here would represent noise rather than a biological gradient. The benchmark included the comparator with gates on and gates off.
-
-The panel-size analysis showed a practical plateau. Four to 12 enzymes gave statistically indistinguishable accuracy, whereas the four sparsest enzymes added cost without improving fit. The panel also provided negative-control sensitivity: an origin-to-terminus-inverted enzyme arrangement reduced signal, supporting the use of the coordinate model rather than generic window ordering.
-
-### The improvement is attributable to coordinates, not landmark source
-
-A central concern is that the advantage could come from choosing a favourable landmark set rather than from using genomic coordinates. We therefore matched sk2bGrow enzyme anchors to a FracMinHash sketch at equal density and compared coordinate-aware fitting with sorted-rank regression. Coordinate-aware fitting outperformed sorted-rank regression at 0.5–1× for both landmark types. In a paired bootstrap over media and subsampling instances, the two landmark sources were not significantly different at matched density.
-
-A post-hoc count-level factorial separated depth, shared-anchor ambiguity and estimator. It confirmed that shared anchors reduce usable evidence but that depth alone cannot rescue ambiguous assignment. The factorial also showed that coordinate fitting and sorted-rank fitting differ mechanistically, which motivates reporting the estimator beside every accuracy number. Together, these experiments localise the shallow-depth gain to the coordinate-aware estimator.
-
-### Fragmentation removes the coordinate; scaffolding restores it
-
-Real references are often fragmented. Fragmenting a complete reference destroyed the position gradient and made coordinate fitting invalid; the failure was landmark-agnostic and could not be detected by cross-enzyme agreement alone, because a collapsed coordinate can make all enzyme profiles agree in a flat pattern. A placement-based scaffolding prototype restored complete-reference performance, establishing that the coordinate, not any particular landmark source, is the missing ingredient.
-
-This finding motivates the conservative default: sk2bGrow refuses an unsafe sorted-rank fallback for fragmented references unless a different estimator is explicitly requested. It also explains why a high recall without QC can be misleading. In a 522-MAG application, the current conservative policy reported only 26 of 4,698 MAG-sample observations as passing QC. That result is not a compute failure; it reflects the intended refusal to promote estimates that lack a trustworthy coordinate.
-
-### Real metagenomes support concordance and define validation limits
-
-In three deep faecal WMS samples from Sun et al., sk2bGrow applied to WGS and Pilea at default gates showed stable positive bias in log₂PTR and moderate correlation. The observed dynamic range was narrow, so we report bias and limits of agreement alongside correlation. In the same samples, the real 2bRAD arm exposed a process-level failure: exact read deduplication removed the PTR gradient. This result motivates a concrete library-preparation rule for 2bRAD studies and yielded the first per-anchor capture-efficiency estimate for this assay.
-
-We then added a matched saliva WMS/2bRAD-M time course: eight participants sampled at four daytime points. Both assays were profiled against the same 970-genome GTDB species-representative BcgI anchor database. WMS GLM fitting returned 13,123 finite log₂PTR estimates; matched 2bRAD GLM fitting returned 14,040. Shared finite species-time estimates showed moderate concordance between assays (Pearson r = 0.460; Spearman ρ = 0.436). When both members of a pair passed an exploratory robust filter, concordance remained similar (r = 0.418; ρ = 0.403; median absolute difference 0.361 log₂PTR). All 32 participant-time samples had at least one estimate in both assays.
-
-This saliva analysis is the most direct real-library test in the study, but it is not absolute PTR calibration. It has no independent growth-rate truth, uses one enzyme, and has only two species-time pairs passing strict QC. It therefore supports exploratory real-library rank concordance in an oral cohort rather than a validation of absolute growth rates.
-
-### Runtime becomes manageable only after changing matching policy
-
-At full MAG scale, unrestricted mismatch-2 counting was expensive. A k8/mismatch-1 fast mode reduced the measured full-depth sample from a rotating biological contactor metagenome (PRJNA974210; Methods §3.6) from 21.17 h to 1.26 h (16.75×), while preserving the same number of finite calls and three of four strict-QC calls. Pilea remained 13.25× faster on this sample. A containment screen removed synthetic false positives, but did not accelerate this high-presence real dataset. These results define the current operating envelope: low-depth 2bRAD data are practical, whereas broad MAG-scale WMS requires explicit matching-policy trade-offs.
-
-## Discussion
-
-These results reframe the 2bRAD panel as a coordinate-bearing substrate for PTR estimation. Its advantage is not that enzyme anchors are intrinsically superior to hash sketches. At matched density, the two landmark sources performed similarly when both were analysed with the same coordinate-aware estimator. The advantage is architectural: 2bRAD anchors have genomic coordinates that are fixed by enzyme specificity and shared across samples. That property enables V-fitting at depths where sorted-rank regression fails.
-
-The distinction matters for interpretation. The low-depth gain is real in the benchmarked sense, but compressed PTR estimates mean that correlations should not be read as accurate magnitudes. The run-out control and RMSE/slope reporting guard against mistaking a small correlation for reliable dynamics. Likewise, the negative-control result shows why gate-free output is useful only when accompanied by explicit QC and negative controls.
-
-Real data constrain the claim further. The faecal cohort shows cross-method concordance, the deduplication experiment reveals a library-preparation failure mode, and the matched saliva cohort provides independent WMS/2bRAD-M concordance in an oral time course. None of these datasets measures true replication directly. The saliva cohort has the strongest matched design but only one enzyme and sparse strict-QC overlap. It supports exploratory assay concordance, not absolute PTR calibration.
-
-The practical implication is therefore conditional. sk2bGrow is suited to longitudinal 2bRAD studies in which many samples must be profiled at low per-strain depth and relative replication-state changes are of interest. It should be deployed with fragmented-reference QC, shared-anchor reporting, run-out or stationary controls, and explicit uncertainty. Broad MAG-scale WMS remains computationally heavier than sketch-based profiling unless the mismatch policy is relaxed, and even then the method is not yet a replacement for Pilea on speed.
-
-Like other sequencing-based PTR methods, sk2bGrow estimates replication signal from sequenced DNA and does not assess viability. It cannot assign sequenced DNA to a viability class, and residual DNA from dead cells can contribute to the same coverage profile. Cell death can therefore cause PTR to diverge from change in viable-cell abundance even when the replication-gradient estimate remains internally meaningful [10]. Studies in which mortality is plausible should pair sk2bGrow with viability information, such as PMA/EMA-treated sequencing, live/dead sorting, CFU or flow-cytometry time courses, or paired untreated and viability-treated libraries.
-
-The broader contribution is the design principle: a sketch can preserve position, and preserving that position changes what is estimable at low depth. More generally, PTR methods should report estimator geometry, coverage, recall, compression and negative-control behaviour together. Without those components, a large number of estimates is not evidence of biological growth signal.
-
-## Conclusions
-
-Coordinate-aware V-fitting on 2bRAD anchors extends PTR estimation into a low-coverage regime where sketch-based sorted-rank methods return no estimate. Controlled benchmarks attribute this gain to coordinates rather than landmark source. Real metagenomes show process-level utility and caveats: exact deduplication destroys real-2bRAD signal, matched saliva WMS/2bRAD-M data yield exploratory concordance, conservative QC remains essential, and PTR describes DNA-replication activity rather than change in viable-cell abundance. sk2bGrow therefore provides a validated shallow-depth replication-state inference module within clearly stated limits.
-
+Our central claim is deliberately restricted. sk2bGrow does not show that 2bRAD anchors are inherently more accurate than a FracMinHash sketch. Instead, it shows that coordinate-aware V-fitting can extract growth signal at 1–2× coverage, that density-matched landmarks do not explain the improvement, and that real whole-metagenome shotgun (WMS), 2bRAD and matched WMS/2bRAD data expose both the value and the limits of the method.
 
 ## Methods
 
-![**Fig. 1.** Overview and worked example.](../figures/out/fig1_overview.png){width=6.5in}
+![**Fig. 1.** Coordinate-aware V-fitting uses fixed 2bRAD anchor coordinates to recover replication gradients at shallow depth. **a**, Database construction and counting. **b**, Worked read-to-anchor example. **c**, Coordinate windowing and V-fit. **d**, Cross-enzyme fusion and QC.](../figures/out/fig1_overview.png){width=6.5in}
 
 Every number quoted here is reproduced by archived analysis tables and scripts
 in the paper repository from the inputs in `data/`. Sections 3.5–3.8 and 6
@@ -120,7 +83,7 @@ Each anchor carries:
 
 * its genome, contig and coordinate;
 * the local GC fraction over ±250 bp, quantised to 0.5 % steps;
-* uniqueness flags — unique within its genome, unique across the database,
+* uniqueness flags: unique within its genome, unique across the database,
   multi-copy, shared, non-chromosomal.
 
 Multi-copy and shared anchors are flagged, not deleted; the flags are what the
@@ -129,7 +92,7 @@ EM step (§1.2) and the QC layer act on. For *E. coli* K-12 MG1655
 **42,234 are usable** after masking: mean spacing 110 bp, median 59 bp, 99th
 percentile 647 bp, largest gap 6,007 bp (3 gaps > 5 kb). That is **227 usable
 anchors per 25 kb** against **98 k-mers per 25 kb** in a Pilea FracMinHash
-sketch of the same genome (18,261 k-mers; k = 31, s = 250) — 2.3× the density,
+sketch of the same genome (18,261 k-mers; k = 31, s = 250), which is 2.3× the density,
 before any difference in estimator.
 
 The essential property is that anchor coordinates are **motif-defined and
@@ -145,7 +108,7 @@ enzyme's tag length and test the enzyme's patterns. A 2bRAD tag is not an
 arbitrary k-mer but a fixed-length window under a motif constraint, so this is
 both the correct model and cheaper than hashing every k-mer. It also makes
 shotgun metagenome reads (route A) and bench-generated 2bRAD reads (route B) one
-code path — in route B the read *is* the tag.
+code path: in route B the read *is* the tag.
 
 Matching is strand-canonical and tolerates up to **2 mismatches**. With a budget
 of *m* mismatches a tag is split into *m*+1 contiguous seeds; by the pigeonhole
@@ -154,14 +117,14 @@ cannot miss a true match. Candidates are verified by full Hamming distance
 against the stored tag.
 
 A tag is counted only when it lies **wholly inside** the read. For 150 bp reads
-and a 32 bp tag this retains (150 − 32 + 1)/150 ≈ 0.79 of the local depth — the
+and a 32 bp tag this retains (150 − 32 + 1)/150 ≈ 0.79 of the local depth; the
 same factor that applies to a k = 31 sketch, so the two methods are compared at
 matched *effective* depth rather than matched nominal coverage.
 
 A single physical read window can satisfy **two enzymes'** patterns, because the
 panel is not disjoint: every Bsp24I site is also a CjePI site (§2). Such a window
 is one observation and is credited **once to each stratum it belongs to**. The
-read is therefore scanned once per distinct tag length, not once per enzyme —
+read is therefore scanned once per distinct tag length, not once per enzyme;
 scanning per enzyme visits the shared window twice and counts the locus twice for
 both enzymes. That is not hypothetical: it was a defect in this implementation,
 and it inflated CjePI's total count on *E. coli* K-12 by 21.5 %, concentrated at
@@ -183,7 +146,7 @@ Windows are cut **inside each (genome, enzyme) series**, in coordinate order,
 holding a fixed *number of anchors* rather than a fixed number of base pairs.
 Equal-anchor windows equalise statistical power along the genome; equal-bp
 windows do not, because anchor density varies. Windows never straddle a contig
-boundary — two anchors on different contigs have no defined genomic distance.
+boundary; two anchors on different contigs have no defined genomic distance.
 
 Anchor density varies ~20-fold across the panel (CjeI 1,962/Mb, PpiI 74/Mb on
 *E. coli*), so a single window size cannot serve all sixteen enzymes: at a flat
@@ -199,7 +162,7 @@ and consequently *earn less weight* in the fusion (§1.6), which is the correct
 way for them to count less.
 
 Within a window, counts are modelled as a **zero-truncated Poisson (ZTP)
-mixture** — parameters by EM, component count by BIC — and the highest-weight
+mixture** (parameters estimated by EM and component count by BIC), and the highest-weight
 component's rate is the window's expected coverage. Truncation matters because
 systematic sequence divergence makes some reference anchors genuinely absent
 from a sample; counting those as true zeros drags an untruncated fit downward.
@@ -224,7 +187,7 @@ sample sixteen different, individually narrow GC neighbourhoods. A single global
 correction curve averages them into a shape that fits none of them. sk2bGrow
 therefore fits a loess curve of log₂ efficiency against GC **within each
 enzyme**, and applies it **at anchor resolution** (each anchor's own ±250 bp GC),
-averaging into the window only afterwards — correcting on a window's mean GC
+averaging into the window only afterwards; correcting on a window's mean GC
 would discard exactly the within-window variation the correction exists to
 remove.
 
@@ -252,7 +215,7 @@ The origin is a property of the chromosome, not of an enzyme. It is estimated
 **once per genome** from all enzymes pooled, after median-centring each enzyme's
 rates (which removes its efficiency offset while leaving the shared gradient
 intact). Fitting an origin separately per enzyme both wastes power and injects
-between-enzyme variance that has nothing to do with biology — two enzymes
+between-enzyme variance that has nothing to do with biology; two enzymes
 landing on origins 200 kb apart would make the consistency test of §1.6 report
 disagreement where the enzymes in fact agree. An externally supplied origin
 (DoriC, Ori-Finder, *dnaA*) is used when given.
@@ -285,7 +248,7 @@ residuals at face value is what keeps the error bars honest.
 For comparison and for the attribution analysis, the **sorted-rank regression**
 of iRep/Pilea is implemented on the same windows: sort window log₂ rates, regress
 value on rank, multiply the slope by the window count. It needs no coordinates,
-which is why it works on fragmented references — and its estimate is set by the
+which is why it works on fragmented references, and its estimate is set by the
 largest and smallest window, so it rides on two extreme order statistics
 (**Fig. 1c**).
 
@@ -303,8 +266,8 @@ output.
 
 **Consistency test.** Under the null that every enzyme measures one common
 value, Cochran's *Q* is χ² on *k* − 1 degrees of freedom. A significant *Q*
-(α = 0.05) means the enzymes disagree — too few anchors, a methylation-blocked
-site class, a mis-assembled region — and is a QC signal available at zero extra
+(α = 0.05) means the enzymes disagree: too few anchors, a methylation-blocked
+site class, a mis-assembled region, and is a QC signal available at zero extra
 sequencing cost. *I*² is reported alongside.
 
 **Escalation.** When *Q* rejects, the fixed-effect standard error is known to be
@@ -328,20 +291,20 @@ reporting that something was wrong with one of them.
 
 **Known gap.** The fusion currently treats all 16 enzymes as independent strata.
 They are not: Bsp24I's site set is *totally contained* in CjePI's (1,636/1,636,
-891/891 and 2,910/2,910 tags on three genomes — the two patterns, written in
+891/891 and 2,910/2,910 tags on three genomes; the two patterns, written in
 opposite strand orientations, differ at exactly one position), and about half of
 Bsp24I's tags are also CjeI sites. The panel therefore offers at most ~15
 independent strata, and *Q* is mildly conservative (positive dependence deflates *Q*, so cross-strata heterogeneity is under-detected rather than over-called). The containment
 relations are recorded in the code (`enzyme::CONTAINMENTS`) and were evaluated
 by re-fusing every sample with the dependency handled: the estimate moved by
 0.007–0.011 on average and 0.050 at worst, with no improvement in the *Q*
-rejection rate — the dependency is reported, not corrected (Discussion).
+rejection rate; the dependency is reported, not corrected (Discussion).
 
 #### 1.7 Implementation
 
 Digestion, counting, EM and windowing are Rust (rayon-parallel); the statistics
 layer is Python (numpy/scipy/statsmodels). The two communicate through TSV count
-tables, so either can be run alone — the A/B benchmarks in §4 exploit this to
+tables, so either can be run alone; the A/B benchmarks in §4 exploit this to
 hold one layer fixed and vary the other.
 
 ---
@@ -357,7 +320,7 @@ Recognition patterns and flank offsets follow the reference
 Fast2bRAD-M `enzymes.rs` table; we no longer take definitions from secondary
 summary tables. Correctness was checked by comparing measured anchor density
 against the published per-genome densities on three genomes
-(*E. coli* K-12, *B. subtilis* 168, *P. putida*): **46 of 48 cells agree within
+(*Escherichia coli* K-12, *Bacillus subtilis* 168, *Pseudomonas putida*): **46 of 48 cells agree within
 3 %** (Table 1). HaeIV differs by exactly 2.00×, a locus-versus-window counting
 convention. Hin4I uses the Perl/Fast2bRAD-M dual-pattern union because that is
 the lineage of the production implementations; no IUPAC variant, spacer length
@@ -374,9 +337,13 @@ Type IIB enzyme and is labelled as such.
 
 ### 3. Benchmark datasets
 
+#### Controls and validation design
+
+The benchmarking used three classes of controls. A replication run-out sample served as a biological negative control for the isolate panel. Simulated multi-strain communities served as positive controls with known genomes, abundances and planted PTR values. Synthetic random genomes served as a false-positive census during containment-screen testing. Real-data comparisons retained their publicly archived reads, metadata and pre-specified comparator settings. No additional wet-lab sampling, extraction or PCR contamination controls were introduced for the public faecal or saliva datasets; these datasets are therefore treated as ordinary- to high-biomass assay comparisons rather than low-biomass contamination studies.
+
 #### 3.1 *E. coli* growth-rate panel (Zheng et al. 2020)
 
-**Source.** BioProject PRJNA615952 — *Escherichia coli* K-12 MG1655 grown to
+**Source.** BioProject PRJNA615952: *Escherichia coli* K-12 MG1655 grown to
 steady state in a panel of defined media spanning a ~4.3-fold range of growth
 rate, each with an independently measured λ and an independently measured
 C + D period. This is the same dataset Pilea uses for isolate accuracy.
@@ -389,10 +356,10 @@ original per-media picks are archived in
 
 **Ground truth.** Two references are used and kept distinct:
 
-* λ, the directly measured growth rate — used for correlation, because it is
+* λ, the directly measured growth rate, used for correlation, because it is
   measured, not modelled;
 * the *predicted* log₂PTR = λ·C/ln 2, using the C period reported by the same
-  study — used for RMSE and slope, because a correlation cannot detect a
+  study, used for RMSE and slope, because a correlation cannot detect a
   compressed dynamic range.
 
   This second reference is **not fully independent of sequencing**: C was
@@ -433,11 +400,11 @@ establishes behaviour on a metagenome or a fragmented MAG.
 
 #### 3.2 Multi-strain simulation
 
-Follows Pilea's Fig. 3 design, at a scale a laptop can run.
+Follows Pilea's published multi-strain benchmark design, at a scale a laptop can run.
 
 **Genomes.** 16 complete RefSeq bacterial chromosomes
 (`benches/accs.txt`), deliberately including *E. coli* K-12, *E. coli* O157:H7
-and *Shigella dysenteriae* as a shared-anchor stress test — those three share a
+and *Shigella dysenteriae* as a shared-anchor stress test; those three share a
 large fraction of their tag sets, so the EM attribution of §1.2 is exercised
 rather than bypassed.
 
@@ -446,7 +413,7 @@ and terminates at the assembly midpoint; coverage decreases log₂-linearly from
 origin to terminus; log₂PTR ~ Uniform[0, 2] independently per strain. Reads are
 150 bp single-end, drawn multinomially over 1 kb position bins with weights
 w(x) ∝ 2^(−log₂PTR · d(x)), d ∈ [0,1] the normalised distance from the origin,
-and reverse-complemented with probability 0.5. No sequencing error is added —
+and reverse-complemented with probability 0.5. No sequencing error is added,
 which favours the exact-match k-mer method, not ours.
 
 **Grid.** {4, 8, 16} strains × {1, 2, 4, 8}× per-strain coverage × 2
@@ -465,8 +432,8 @@ at mismatch 0/1/2 (mean bias −0.068/−0.089/−0.080;
 #### 3.3 Reference fragmentation
 
 The coordinate fit of §1.4 needs a genomic coordinate, which a draft assembly
-does not have. Following Pilea's Fig 3, the *E. coli* reference is cut into 100
-contigs with lognormal lengths (μ = 0, σ = 1, floor 500 bp — the indexer's own
+does not have. Following Pilea's published multi-strain benchmark, the *Escherichia coli* reference is cut into 100
+contigs with lognormal lengths (μ = 0, σ = 1, floor 500 bp, the indexer's own
 minimum, so no contig is discarded), the order is shuffled and each contig is
 independently reverse-complemented with probability 0.5.
 
@@ -490,8 +457,8 @@ Four reference conditions:
 Scaffolding places contigs by shared tags and is scored against the known
 layout. Against O157:H7 it places 99 of 100 contigs, orients 99 of 99 correctly,
 and recovers the contig **order** exactly (Spearman 1.0000 against the truth).
-Its median start error of 712 kb is almost entirely a rigid rotation — O157:H7's
-origin sits elsewhere — and §1.5 searches for the origin rather than assuming
+Its median start error of 712 kb is almost entirely a rigid rotation: O157:H7's
+origin sits elsewhere, and §1.5 searches for the origin rather than assuming
 it, so a rotation does not reach the estimate; after removing it the median
 residual is 73 kb, 1.6% of the chromosome, from O157:H7's strain-specific
 insertions.
@@ -499,7 +466,7 @@ insertions.
 The scaffolded contigs are re-emitted as a single pseudo-contig with each contig
 written at its inferred start and the gaps filled with N, which the digester
 rejects as ambiguous and so contributes no anchors. Where two contigs are placed
-overlapping — possible when the coordinates come from another strain — the later
+overlapping (possible when the coordinates come from another strain), and the later
 write wins; against O157:H7 this loses 89,597 bp, 1.93% of the draft. The
 fragmentation results are therefore a slight *under*-estimate of what
 scaffolding delivers.
@@ -543,10 +510,10 @@ invariant to affine transformation.
 
 #### 3.5 Faecal microbiome (Sun et al.)
 
-**Source.** BioProject PRJNA689204 — deep shotgun sequencing of three human
+**Source.** BioProject PRJNA689204: deep shotgun sequencing of three human
 stool samples (SRR13371683, SRR13371682, SRR13371681; 2 × 150 bp,
 125–135 Gb per sample, ≈394 Gb in total) with bench-generated 2bRAD libraries
-(BcgI) prepared from the same samples. This was the initial real route-B
+(BcgI) prepared from the same samples. This was the initial real bench-generated 2bRAD
 dataset and it bounds what that comparison can show: with a single enzyme, the
 cross-enzyme fusion, Cochran's *Q* and the panel-level QC of §1.6 are not
 testable on it. A second internal matched saliva WMS/2bRAD-M time course is
@@ -597,24 +564,24 @@ in all three samples, the per-anchor relative counts define an empirical
 capture-efficiency profile *eᵢ*; its dispersion σ_eff and its between/within
 decomposition are defined in §5.
 
-#### 3.6 Rotating biological contactor metagenome (PRJNA974210, "C5")
+#### 3.6 Rotating biological contactor metagenome (PRJNA974210)
 
-**Source.** BioProject PRJNA974210 — 9 biofilm samples from the flowpath of a rotating biological contactor (Hong Kong), the dataset of Pilea's MAG-scale benchmark
+**Source.** BioProject PRJNA974210: 9 biofilm samples from the flowpath of a rotating biological contactor (Hong Kong), the dataset of Pilea's MAG-scale benchmark
 (67–79 M read pairs each). References: **522 MAGs**. The project's NCBI
 esummary lists 525 assemblies; 523 were collected as `.fna`, and 3 archaeal
 MAGs were removed by the domain filter, leaving 522 bacterial MAGs (24.1 M
 anchors at k16). MAG quality (completeness, contamination) is scored by
 CheckM2 1.1.0; contig counts and N50 are computed from the FASTA directly.
 
-**Reporting conventions.** sk2bGrow has no output gate — every MAG gets a row
-— so recall is reported three ways: *reported_fraction* (rows returned / 522,
+**Reporting conventions.** sk2bGrow has no output gate; every MAG gets a row
+so recall is reported three ways: *reported_fraction* (rows returned / 522,
 always 1.00), *estimate_fraction* (rows with a finite PTR estimate / 522) and
 *qc_recall* (QC passes / 522, the denominator-matched counterpart of Pilea's
 default-gate output). Where Pilea's gates-off arm crashes (a `min_samples`
 failure on 6 of 9 samples, stably reproducible) it is reported as a property
 of the arm, not censored.
 
-**Legacy/current statistics separation.** The original C5 statistics predate
+**Legacy/current statistics separation.** The original contactor-dataset statistics predate
 signed fixed-origin fitting and the later rule that `method=auto` must refuse a
 sorted-rank fallback on a multi-contig reference. We therefore keep the original
 rows only as a legacy sorted-fallback sensitivity. A current-policy refusion
@@ -627,7 +594,7 @@ plus single-task retry 4077222, with dependent aggregation job 4077223; it
 quantifies the residual effect of deliberately selecting the fallback under
 current code. Because that arm still uses signed
 fixed-origin output handling and current fusion/QC rules, it is not an exact
-reconstruction of the legacy C5 result.
+reconstruction of the legacy contactor-dataset result.
 
 **Cost instrumentation.** Wall-clock and peak RSS per stage from
 `/usr/bin/time -v`; the count stage is further decomposed by phase timing on a
@@ -637,9 +604,9 @@ reconstruction of the legacy C5 result.
 mm = 1 arm reruns counting against the same index (read-only). A posting-list
 diagnostic (`seed_hist`: key count and mean/hit posting length per seed slot)
 is used to explain where lookup time goes. The speedup is measured
-end-to-end on all nine samples — counting plus the identical stats stage,
+end-to-end on all nine samples, counting plus the identical stats stage,
 `/usr/bin/time -v`, 8 threads, two-stage protocol identical to the mm = 2
-baseline — on the M4 build, which was verified mm = 2-equivalent to the src
+baseline, on the M4 build, which was verified mm = 2-equivalent to the src
 build on a matched 1 M read-pair subset (≤ 12% difference, biasing the
 measured speedup downward). Anchor retention is scored per genome against the
 mm = 2 windows census (the baseline per-anchor count tables are not retained);
@@ -674,12 +641,12 @@ Thirty-two saliva samples from eight participants were collected at four
 daytime points (9 AM, 11 AM, 1 PM and 5 PM) and sequenced with both shotgun
 metagenomics and bench-generated BcgI 2bRAD-M libraries (BioProject
 PRJNA1131785). Shotgun data comprised paired-end WMS runs totalling 1.3 TiB of
-compressed FASTQ. The route-A arm used the same 970-genome GTDB
-species-representative BcgI anchor database as route B, `--mode wms`,
+compressed FASTQ. The WMS arm used the same 970-genome GTDB
+species-representative BcgI anchor database as the 2bRAD arm, `--mode wms`,
 `--max-mismatch 2`, 100 anchors per window and no GC correction; each WMS pair
 was fitted twice from one count table with the shipped coordinate/sorted
 fallback policy (`auto`) and the coordinate-aware Poisson GLM (`glm`). The
-matched route-B arm used the 32 real saliva 2bRAD-M libraries, route B,
+matched 2bRAD arm used the 32 real saliva 2bRAD-M libraries,
 `--max-mismatch 0`, no GC correction and the same GLM. Sample keys encode
 time point first and participant second (`S11_1` is 11 AM for participant 1).
 Paired comparisons were made at the species-reference by participant-time level
@@ -696,8 +663,8 @@ w = 25,000 bp.
 
 Pilea is run in **two configurations**, and both are reported everywhere:
 
-* **defaults** — `--min-cove 5 --min-frac 0.75 --min-cont 0.25`;
-* **gates off** — `-x 0 -z 0 -c 0`.
+* **defaults**: `--min-cove 5 --min-frac 0.75 --min-cont 0.25`;
+* **gates off**: `-x 0 -z 0 -c 0`.
 
 The second configuration exists because at its shipped defaults Pilea returns
 *no estimate at all* below 10× nominal coverage, and a benchmark of
@@ -715,12 +682,12 @@ threshold of 5 on *k-mer* coverage corresponds to ≈6.25× *read* coverage (5 �
 nominal the measured median is 3.93 and the gate fires.
 
 The gate is not arbitrary conservatism. At 0.5× nominal, Pilea's gates-off
-output is fully degenerate — measured coverage exactly 1.000 and log₂PTR exactly
-0.000 for all 17 samples — so the gate is correctly refusing to report. Between
+output is fully degenerate: measured coverage exactly 1.000 and log₂PTR exactly
+0.000 for all 17 samples, so the gate is correctly refusing to report. Between
 1× and 5×, however, the gates-off estimator is informative (r = 0.89, 0.95, 0.95
 against λ) and is nevertheless suppressed.
 
-**Attribution arms.** sk2bGrow differs from Pilea in two places at once — what
+**Attribution arms.** sk2bGrow differs from Pilea in two places at once: what
 is counted (deterministic 2bRAD anchors vs a FracMinHash sketch) and how the
 gradient is fitted (a coordinate V-fit vs sorted-rank regression). Comparing the
 two end-to-end pipelines cannot say which change is responsible, so the two
@@ -735,7 +702,7 @@ subsampled reads:
 Arm B takes sk2bGrow's anchor counts and estimates from them exactly as Pilea
 does (25 kb fixed-bp windows, sorted-rank regression with RANSAC). Arm E is the
 transpose: Pilea's own sketch output is rewritten into sk2bGrow's count-table
-format — one row per hashed locus, with its genome coordinate — and then passed
+format (one row per hashed locus, with its genome coordinate), and then passed
 through the unmodified sk2bGrow estimator, so it receives the same zero-truncated
 mixture, the same GC and outlier handling, the same per-enzyme inverse-variance
 fusion, and the same standard errors. Building arm E by feeding raw window rates
@@ -762,14 +729,14 @@ the *n* genome-estimates a method actually returned.
 
 | metric | definition | what it detects | what it misses |
 |---|---|---|---|
-| **Pearson r** | corr(*ŷ*, λ) across media | whether the ranking of growth rates is recovered | a compressed or inflated scale — r is invariant to affine transformation |
+| **Pearson r** | corr(*ŷ*, λ) across media | whether the ranking of growth rates is recovered | a compressed or inflated scale; r is invariant to affine transformation |
 | **Spearman ρ** | rank correlation | monotone recovery, robust to outliers | magnitude, as above |
 | **RMSE** | √(mean(*ŷᵢ* − *yᵢ*)²) | magnitude error, in log₂PTR units | the direction of the error |
 | **bias** | mean(*ŷᵢ* − *yᵢ*) | systematic over- or under-estimation | scatter (a method wrong by ±1 in equal measure has bias 0) |
 | **slope** | OLS slope of *ŷ* on λ | dynamic-range compression | offset |
-| **recall** | *n* reported / *n* truly present | silence — a method that reports nothing scores no error | whether what *was* reported is right |
+| **recall** | *n* reported / *n* truly present | silence; a method that reports nothing scores no error | whether what *was* reported is right |
 | **L2** | ‖*ŷ* − *y*‖₂ over reported genomes | Pilea's own accuracy metric | it *rewards silence*: fewer terms, smaller norm |
-| **spurious** | genomes reported that are not present | false positives | — |
+| **spurious** | genomes reported that are not present | false positives | NA |
 
 Three points of method:
 
@@ -792,11 +759,11 @@ Three points of method:
 **Agreement between methods (faecal three-arm).** Where two methods estimate
 the same genome in the same sample, agreement is quantified by:
 
-* **Bland–Altman** — bias = mean(*ŷ* − *y*) and the 95 % limits of agreement
+* **Bland–Altman**: bias = mean(*ŷ* − *y*) and the 95 % limits of agreement
   bias ± 1.96·SD of the pairwise differences. Detects systematic offset; a
   narrow observed dynamic range depresses correlation-based agreement without
   implying mis-ranking.
-* **CCC** — Lin's concordance correlation coefficient,
+* **CCC**: Lin's concordance correlation coefficient,
   ρ_c = 2*r*σ_ŷσ_y / (σ_ŷ² + σ_y² + (μ_ŷ − μ_y)²): the Pearson correlation
   penalised for deviation from the 45° line. Low CCC together with tight
   limits of agreement indicates dynamic-range compression rather than
@@ -830,9 +797,9 @@ cells (e.g. the two landmark sources in F1) use a paired bootstrap resampling
 the same media for both arms, and are reported as a difference with its
 bootstrap interval rather than as a hypothesis test. The source × estimator
 interaction of §4 is tested on the Fisher-z scale as (z_A − z_B) − (z_E − z_C)
-under the same paired resampling, with media resampled as 48 units — three
+under the same paired resampling, with media resampled as 48 units, three
 independent subsampling instances of the full five-arm grid (seeds
-20260912/20260913 plus the original C1 instance), instances carried together
+20260912/20260913 plus the original primary-grid instance), instances carried together
 per medium; it is significantly negative at 2×, not significant at 1×, 5× or
 10×, and untestable at 0.5×, where the gates-off sketch cell is degenerate
 (data/repro_check/multiseed/INTERACTION_REPORT.md). The Zheng titration, multi-strain
@@ -840,7 +807,7 @@ simulation, fragmentation protocol and Sun three-arm analysis were
 pre-specified; the F1–F5 robustness experiments are post-hoc analyses
 undertaken after internal review, and are labelled as such at first mention.
 The Zheng-grid numbers of Table 2 were regenerated end-to-end on the HPC
-pipeline — current committed code, paired-end count tables, all five arms on
+pipeline: current committed code, paired-end count tables, all five arms on
 the same subsampled-read instance (count tables recount byte-identical; the
 earlier laptop-side instance is archived at
 `data/repro_check/results_raw_mac_backup.tsv`; per-arm provenance in
@@ -850,8 +817,8 @@ earlier laptop-side instance is archived at
 
 ### 6. Landmark-source and robustness experiments (F1–F6)
 
-All six experiments isolate or decompose the **landmark source** — deterministic 2bRAD
-anchors vs a density-matched FracMinHash sketch — from the estimator around
+All six experiments isolate or decompose the **landmark source** (deterministic 2bRAD
+anchors vs a density-matched FracMinHash sketch) from the estimator around
 it. F1 and F2 ask whether accuracy differences survive density matching; F3
 quantifies the misassignment risk of mismatch-tolerant counting; F4 asks
 whether the fragmentation results of §3.3 are landmark-agnostic; F5 costs the
@@ -860,14 +827,14 @@ separates estimator, depth, ambiguity and coordinate placement. Throughout, a ma
 compared inside the same harness, and cross-harness numbers are never quoted
 against each other. The historical parity-flag asymmetry between enzyme arms
 (`--windows`) and sketch arms (not) was tested in a symmetric rerun and found
-to be a no-op in the current code — the flag is parsed but never consumed, and
-255/255 paired outputs are byte-identical (`data/f1_symm/`) — so the harness is
+to be a no-op in the current code: the flag is parsed but never consumed, and
+255/255 paired outputs are byte-identical (`data/f1_symm/`), so the harness is
 symmetric in effect.
 
 #### 6.1 Density matching on the Zheng grid (F1)
 
 **Purpose.** Test whether the anchor-vs-sketch accuracy gap survives once
-landmark density is matched — i.e. whether the panel's advantage is density or
+landmark density is matched, i.e. whether the panel's advantage is density or
 structure.
 
 **Inputs.** The Zheng grid (§3.1) at 0.5–10× nominal coverage, counted from
@@ -892,7 +859,7 @@ genome GC content.
 **Inputs.** The 18 genomes of §3.7. Reads come from a purpose-built
 planted-gradient simulator: the reference simulator is count-level Monte
 Carlo with no read output, so a read-level simulator was written to the same
-model — 150 bp single-end, no sequencing error, GC-neutral, 50 %
+model: 150 bp single-end, no sequencing error, GC-neutral, 50 %
 reverse-complement; log₂ copy(*p*) = −log₂PTR·dist(*p*, ori)/(*L*/2) with the
 origin planted at *L*/2; depth *d* is the mean per-base depth over the
 terminus half; start positions are drawn copy-weighted, an inhomogeneous
@@ -919,20 +886,20 @@ shared and non-chromosomal anchors are included, because the counting layer
 can retrieve them; each pair is classified uu / um / mm by uniqueness flags
 (both unique / exactly one unique / neither).
 
-**Empirical, enzyme panel.** Simulated reads — the F2 simulator with the
+**Empirical, enzyme panel.** Simulated reads from the F2 simulator with the
 gradient removed (misassignment needs no gradient), 0.5×, i.i.d. substitutions
-at 0, 0.1 and 1 %, no indels, no quality bias — are counted by the real Rust
+at 0, 0.1 and 1 %, no indels, no quality bias, are counted by the real Rust
 counting layer at `--max-mismatch 0/1/2`. A Python replica of the full
 counting rules (exact-first suppression, seed ranges, best-distance tie
-handling, multi-mapper retention) attributes each recorded observation — read
-names encode the true origin — as correct / wrong_tie / wrong_only. The
+handling, multi-mapper retention) attributes each recorded observation (read
+names encode the true origin) as correct / wrong_tie / wrong_only. The
 replica is validated anchor-exact against the Rust output on every cell
 before use.
 
 **Sketch arm, stated plainly.** sk2bGrow has no sketch counting mode in the
 CLI, so the FMH arm is a **rule-level simulation**: the same counting rules
 applied to the k16-matched sketch keys over a full *k* = 31 sliding window,
-with no motif gate — mirroring Pilea's per-read k-mer counting. It answers
+with no motif gate, mirroring Pilea's per-read k-mer counting. It answers
 what *would* happen were sketch counting to accept *m* mismatches, not what
 any shipped tool does.
 
@@ -956,15 +923,15 @@ the other two use real sister species with large-scale rearrangements. Reads
 are the F2 simulated FASTQ reused: planted log₂PTR ∈ {0.5, 1.0, 2.0} × 2
 seeds × {1, 5}×, n = 6 per (genome, condition, depth).
 
-**Arms and conditions.** Enzyme arm: sk2bGrow counting at C1 parity; sketch
+**Arms and conditions.** Enzyme arm: sk2bGrow counting at primary-grid parity; sketch
 arm: Pilea-interpreted FMH counts at the k16-matched scale at armE parity.
 Reference conditions as in §3.3: complete, frag, scafSelf, scafRel.
 
 **Sketch scaffolding, stated plainly.** The shipped `sk2bgrow scaffold`
 digests enzyme tags only; the FMH arm therefore runs a **1:1 Python port of
-the placement algorithm** (`scaffold.rs`) onto Pilea FMH keys — same
+the placement algorithm** (`scaffold.rs`) onto Pilea FMH keys with the same
 shared-tag mapping, Kendall-vote orientation, median start placement,
-min_tags = 3, min_concordance = 0.8, same output schema — so downstream
+min_tags = 3, min_concordance = 0.8, same output schema, so downstream
 scoring and pseudo-contig rebuild are unchanged. Sketch scaffolding here is a
 port, not the shipped binary; its correctness is supported by the near-perfect
 self-arm placements.
@@ -991,7 +958,7 @@ Pilea-style reference sketches (`sketch_loci`, *k* = 31, armE hash semantics)
 at the F2-matched scale, plus a **half-density reference arm** (s200, ≈0.53×
 the k16-matched landmark count). The binary index does not yet accept FMH
 anchors, so the FMH arm's costs are those of the current Python
-implementation — a gap that is itself reported.
+implementation, a gap that is itself reported.
 
 **Measurement.** Builds wrapped in `/usr/bin/time -v` (wall-clock, peak RSS);
 disk by `du -sb`; profile cost on the first 2 M single-end reads of two real
@@ -1008,8 +975,8 @@ matched density.
 #### 6.6 Count-level factorial decomposition of depth and ambiguity (F6, post hoc)
 
 **Purpose.** Separate four effects that are confounded in an end-to-end
-comparison — estimator, sequencing depth, multi-strain anchor ambiguity, and
-landmark-coordinate placement — without changing the read-level benchmark used
+comparison (estimator, sequencing depth, multi-strain anchor ambiguity, and
+landmark-coordinate placement) without changing the read-level benchmark used
 for the primary attribution analysis.
 
 **Simulator.** Each sample is a count-level community on a 3-Mb circular
@@ -1047,16 +1014,78 @@ not substitute for read-level validation.
 
 ---
 
-### 7. Computational environment
+### 7. Use of language-model assistance
 
-Apple M3 Max, 16 cores, 48 GB RAM, macOS 14.7; Rust 1.92.0, Python 3.12.4.
-The initial benchmark grid was run on a laptop; the final C1 paired-end A/B/E statistics grid, F1–F6 and C5-scale experiments used the internal HPC (SLURM; Intel and AMD partitions). The final primary grid used 8 CPU threads on the AMD partition under sk2bGrow review-final commit `929f4c2` (job 4076237). The post-hoc C5 fast-mode benchmark used 8 CPU threads under review-final commit `d108932` (job 4095386). Runs deferred for scale —
-full-depth *E. coli*, the 45,529-assembly quality sweep, Pilea's full
-32-strain/32× grid, and the marine metagenome application — are marked as such
-where they appear. HPC runs used a SLURM cluster with Lustre storage.
+Language-model assistance was used under author supervision for language editing, manuscript formatting, consistency checks and citation-metadata verification. No language model generated experimental data, sequencing results or biological conclusions. The authors reviewed all content, analyses and claims and take full responsibility for the work.
+
+### 8. Computational environment
+
+Initial benchmark grids were run on an Apple M3 Max laptop. Final primary, robustness and scale experiments used an internal SLURM cluster with Intel and AMD partitions. The analysis used Rust 1.92.0 and Python 3.12.4. Code commits, SLURM job identifiers, per-stage timing, logs and manifests are archived with the analysis repository. Runs deferred for scale, including full-depth *Escherichia coli*, the 45,529-assembly quality sweep, Pilea's full 32-strain/32× grid, and the marine metagenome application, are marked where they appear.
 
 ---
 
+## Results
+
+### Coordinate-aware fitting recovers isolate PTR at low depth
+
+On a measured *Escherichia coli* growth panel spanning 16 media, sk2bGrow correlated with optical growth rate at r = 0.91 and 0.96 at 1× and 2× coverage; Pilea’s default gates returned no estimate in this regime. Because correlation can miss compressed dynamic range, we also report slope and RMSE against predicted log₂PTR. Estimates at 1× were compressed, and this bias is stated rather than treated as a secondary detail. A replication run-out sample, excluded by the source study’s comparator, served as a negative control: a large PTR here would represent noise rather than a biological gradient (Additional file 1: Fig. S2 and Tables S1, S2, S6 and S7). The benchmark included the comparator with gates on and gates off.
+
+The panel-size analysis showed a practical plateau. Four to 12 enzymes gave statistically indistinguishable accuracy, whereas the four sparsest enzymes added cost without improving fit. The panel also provided negative-control sensitivity: an origin-to-terminus-inverted enzyme arrangement reduced signal, supporting the use of the coordinate model rather than generic window ordering (Additional file 1: Fig. S6 and Table S7).
+
+### The improvement is attributable to coordinates, not landmark source
+
+A central concern is that the advantage could come from choosing a favourable landmark set rather than from using genomic coordinates. We therefore matched sk2bGrow enzyme anchors to a FracMinHash sketch at equal density and compared coordinate-aware fitting with sorted-rank regression. Coordinate-aware fitting outperformed sorted-rank regression at 0.5–1× for both landmark types. In a paired bootstrap over media and subsampling instances, the two landmark sources were not significantly different at matched density.
+
+A post-hoc count-level factorial separated depth, shared-anchor ambiguity and estimator. It confirmed that shared anchors reduce usable evidence but that depth alone cannot rescue ambiguous assignment. The factorial also showed that coordinate fitting and sorted-rank fitting differ mechanistically, which motivates reporting the estimator beside every accuracy number. Together, these experiments localise the shallow-depth gain to the coordinate-aware estimator (Additional file 1: Fig. S4 and Table S9).
+
+### Fragmentation removes the coordinate; scaffolding restores it
+
+Real references are often fragmented. Fragmenting a complete reference destroyed the position gradient and made coordinate fitting invalid; the failure was landmark-agnostic and could not be detected by cross-enzyme agreement alone, because a collapsed coordinate can make all enzyme profiles agree in a flat pattern. A placement-based scaffolding prototype restored complete-reference performance, establishing that the coordinate, not any particular landmark source, is the missing ingredient (Additional file 1: Fig. S7 and Table S8).
+
+This finding motivates the conservative default: sk2bGrow refuses an unsafe sorted-rank fallback for fragmented references unless a different estimator is explicitly requested. It also explains why a high recall without QC can be misleading. In a 522-MAG application, the current conservative policy reported only 26 of 4,698 MAG-sample observations as passing QC. That result is not a compute failure; it reflects the intended refusal to promote estimates that lack a trustworthy coordinate.
+
+### Real metagenomes support concordance and define validation limits
+
+In three deep faecal WMS samples from Sun et al., sk2bGrow applied to WGS and Pilea at default gates showed stable positive bias in log₂PTR and moderate correlation. The observed dynamic range was narrow, so we report bias and limits of agreement alongside correlation. In the same samples, the real 2bRAD arm exposed a process-level failure: exact read deduplication removed the PTR gradient. This result motivates a concrete library-preparation rule for 2bRAD studies and yielded per-anchor capture-efficiency estimates for this assay.
+
+We then added a matched saliva WMS/2bRAD-M time course: eight participants sampled at four daytime points. Both assays were profiled against the same 970-genome GTDB species-representative BcgI anchor database. WMS GLM fitting returned 13,123 finite log₂PTR estimates; matched 2bRAD GLM fitting returned 14,040. Shared finite species-time estimates showed moderate concordance between assays (Pearson r = 0.460; Spearman ρ = 0.436). When both members of a pair passed an exploratory robust filter, concordance remained similar (r = 0.418; ρ = 0.403; median absolute difference 0.361 log₂PTR). All 32 participant-time samples had at least one estimate in both assays.
+
+This saliva analysis is the most direct real-library test in the study, but it is not absolute PTR calibration. It has no independent growth-rate truth, uses one enzyme, and has only two species-time pairs passing strict QC. It therefore supports exploratory real-library rank concordance in an oral cohort rather than a validation of absolute growth rates (Additional file 1: Table S14).
+
+### Runtime becomes manageable only after changing matching policy
+
+At full MAG scale, unrestricted mismatch-2 counting was expensive. A k8/mismatch-1 fast mode reduced the measured full-depth sample from a rotating biological contactor metagenome (PRJNA974210; Methods §3.6) from 21.17 h to 1.26 h (16.75×), while preserving the same number of finite calls and three of four strict-QC calls. Pilea remained 13.25× faster on this sample. A containment screen removed synthetic false positives, but did not accelerate this high-presence real dataset. These results define the current operating envelope: low-depth 2bRAD data are practical, whereas broad MAG-scale WMS requires explicit matching-policy trade-offs (Additional file 1: Fig. S9 and Tables S10 and S12).
+
+## Discussion
+
+These results reframe the 2bRAD panel as a coordinate-bearing substrate for PTR estimation. Its advantage is not that enzyme anchors are intrinsically superior to hash sketches. At matched density, the two landmark sources performed similarly when both were analysed with the same coordinate-aware estimator. The advantage is architectural: 2bRAD anchors have genomic coordinates that are fixed by enzyme specificity and shared across samples. That property enables V-fitting at depths where sorted-rank regression fails.
+
+The distinction matters for interpretation. The low-depth gain is real in the benchmarked sense, but compressed PTR estimates mean that correlations should not be read as accurate magnitudes. The run-out control and RMSE/slope reporting guard against mistaking a small correlation for reliable dynamics. Likewise, the negative-control result shows why gate-free output is useful only when accompanied by explicit QC and negative controls.
+
+Real data constrain the claim further. The faecal cohort shows cross-method concordance, the deduplication experiment reveals a library-preparation failure mode, and the matched saliva cohort provides independent WMS/2bRAD-M concordance in an oral time course. None of these datasets measures true replication directly. The saliva cohort has the strongest matched design but only one enzyme and sparse strict-QC overlap. It supports exploratory assay concordance, not absolute PTR calibration.
+
+The practical implication is therefore conditional. sk2bGrow is suited to longitudinal 2bRAD studies in which many samples must be profiled at low per-strain depth and relative replication-state changes are of interest. It should be deployed with fragmented-reference QC, shared-anchor reporting, run-out or stationary controls, and explicit uncertainty. Broad MAG-scale WMS remains computationally heavier than sketch-based profiling unless the mismatch policy is relaxed, and even then the method is not yet a replacement for Pilea on speed.
+
+Like other sequencing-based PTR methods, sk2bGrow estimates replication signal from sequenced DNA and does not assess viability. It cannot assign sequenced DNA to a viability class, and residual DNA from dead cells can contribute to the same coverage profile. Cell death can therefore cause PTR to diverge from change in viable-cell abundance even when the replication-gradient estimate remains internally meaningful [10]. Studies in which mortality is plausible should pair sk2bGrow with viability information, such as PMA/EMA-treated sequencing, live/dead sorting, CFU or flow-cytometry time courses, or paired untreated and viability-treated libraries.
+
+The broader contribution is the design principle: a sketch can preserve position, and preserving that position changes what is estimable at low depth. More generally, PTR methods should report estimator geometry, coverage, recall, compression and negative-control behaviour together. Without those components, a large number of estimates is not evidence of biological growth signal.
+
+## Conclusions
+
+Coordinate-aware V-fitting on 2bRAD anchors extends PTR estimation into a low-coverage regime where sketch-based sorted-rank methods return no estimate. Controlled benchmarks attribute this gain to coordinates rather than landmark source. Real metagenomes show process-level utility and caveats: exact deduplication destroys real-2bRAD signal, matched saliva WMS/2bRAD-M data yield exploratory concordance, conservative QC remains essential, and PTR describes DNA-replication activity rather than change in viable-cell abundance. sk2bGrow therefore provides a validated shallow-depth replication-state inference module within clearly stated limits.
+
+## List of abbreviations
+
+- 2bRAD: type IIB restriction-enzyme reduced-representation sequencing
+- BcgI: Type IIB restriction enzyme used by the 2bRAD-M lineage
+- EM: expectation-maximization
+- GC: guanine-cytosine content
+- GLM: generalized linear model
+- MAG: metagenome-assembled genome
+- PTR: peak-to-trough ratio
+- QC: quality control
+- RMSE: root-mean-square error
+- WMS: whole-metagenome shotgun sequencing
 
 ## Declarations
 
@@ -1074,39 +1103,22 @@ Not applicable.
 
 ### Availability of data and materials
 
-sk2bGrow: <https://github.com/HuangShiLab/sk2bGrow>.
-Manuscript, figures and figure code: <https://github.com/HuangShiLab/sk2bGrow-paper>.
-Figures are a pure function of the tables in `data/` and
-`factorial_benchmark/factorial_long.tsv`; `python3 figures/make_figures.py` and
-`python3 factorial_benchmark/make_factorial_outputs.py` regenerate them with no
-network access and no recomputation from reads. Package build versions and
-checksums are recorded in `manuscript/BUILD_PROVENANCE.md` and
-`manuscript/release_manifest.sha256`; two consecutive figure regenerations were
-byte-identical under `SOURCE_DATE_EPOCH=0`.
-Review-response provenance is in `data/m1_signed/`: the final primary A/B/E grid
-(`hpc_singlepass_grid_results.tsv`), its summary
-(`hpc_singlepass_grid_summary.tsv`), and the rejected residual-GC diagnostic
-(`gc_correction_diagnostic.tsv`).
-Count-level factorial inputs, aggregate tables, simulator and Figure 5 code are
-in `factorial_benchmark/`.
-C5 fast-mode benchmark summaries and the per-genome output for sample
-SRR28338156 are in `data/c5_fast_bench/`.
-Matched saliva route-A/route-B tables, manifests, metadata and analysis scripts
-are in `analysis/saliva_wms_routeA_20261020/`.
-Matched WMS/2bRAD reads and metadata are available from NCBI BioProject
-PRJNA1131785.
-Sequencing data: PRJNA615952 (Zheng *E. coli* panel), PRJNA689204 (Sun faecal
-study), PRJNA974210 (rotating biological contactor metagenome), PRJNA1131785
-(matched saliva WMS/2bRAD-M time course).
+**Public sequencing data.** The datasets analysed during the current study are available from the NCBI BioProject archive: PRJNA615952 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA615952>), PRJNA689204 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA689204>), PRJNA974210 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA974210>) and PRJNA1131785 (<https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1131785>). Sample-level accession manifests and the identifiers used in this manuscript are provided in the analysis repository.
 
-### Code availability
+**Processed results, metadata and scripts.** Aggregate benchmark tables, figure inputs, manifests and analysis scripts are available at <https://github.com/HuangShiLab/sk2bGrow-paper>. Count-level factorial inputs are in `factorial_benchmark/`; matched saliva WMS/2bRAD metadata and analysis scripts are in `analysis/saliva_wms_routeA_20261020/`; figure/table regeneration scripts are in `figures/`, `factorial_benchmark/` and `scripts/`. The exact code and processed-data snapshot used for submission requires a versioned archival DOI before submission.
 
-sk2bGrow is available at <https://github.com/HuangShiLab/sk2bGrow>. The
-Nature Methods submission file, full benchmark compendium, figure and table
-code, matched saliva analysis scripts, SLURM logs, manifests and metadata are
-available at <https://github.com/HuangShiLab/sk2bGrow-paper>. The archived
-submission source is `manuscript/manuscript.md`; the complete benchmark record
-is `manuscript/manuscript_full_benchmark_20261027.md`.
+**Software.**
+
+- Project name: sk2bGrow
+- Project home page: <https://github.com/HuangShiLab/sk2bGrow>
+- Archived version: [Zenodo DOI required before submission]
+- Operating systems: macOS and Linux
+- Programming language: Rust and Python
+- Other requirements: see `requirements-paper.txt`, `environment-paper.yml` and the sk2bGrow repository configuration
+- License: [license file and identifier required before submission]
+- Any restrictions to use by non-academics: none reported, subject to confirmation of the license
+
+**Metadata standard.** Public repository metadata identify the sequenced samples. A MIxS-compliant metadata crosswalk for all manuscript sample identifiers is required before submission to satisfy Microbiome data policies.
 
 ### Competing interests
 
@@ -1151,13 +1163,17 @@ Not applicable.
 | auto | both exploratory robust | 820 | 0.135 | 0.152 | 0.363 |
 | glm | shared finite estimates | 11,343 | 0.460 | 0.436 | 0.556 |
 | glm | both exploratory robust | 6,434 | 0.418 | 0.403 | 0.361 |
-| glm | both strict QC | 2 | — | — | — |
+| glm | both strict QC | 2 | NA | NA | NA |
 
 WMS-auto uses the shipped coordinate/sorted fallback policy; WMS-GLM and 2bRAD
 use the coordinate-aware Poisson-GLM fit on the same BcgI anchor database.
 "Both exploratory robust" is a pre-specified yield filter and is not a claim of
 absolute PTR accuracy.
 
-## Supplementary information
+## Additional files
 
-The complete benchmark compendium in `manuscript/manuscript_full_benchmark_20261027.md` provides the supplementary record using that file's own labels: Figures 1–9 and Tables 1–14. Machine-readable tables and analysis scripts are in `tables/`, `data/`, `analysis/` and `factorial_benchmark/`.
+**Additional file 1**
+
+- File format: PDF and editable DOCX source
+- Title: sk2bGrow benchmark compendium
+- Description: Complete supplementary record, including Figures S1–S9 and Tables S1–S14. The compendium provides full accuracy grids, comparator configurations, fragmentation and landmark-source experiments, real-metagenome analyses, factorial decomposition, panel-design data, QC and computational-cost measurements.
