@@ -2,11 +2,15 @@
 
 ## Title page
 
-**Authors:** Yufeng Zhang, Shuwen Hou, Jingyi Zhang, Fei Teng, Shi Huang
+**Authors:** Yufeng Zhang^a,b^, Shi Huang^a,b^#
 
-**Affiliations:** [Complete institutional affiliations before submission]
+**Affiliations:**
 
-**Corresponding author:** Shi Huang (shihuang@hku.hk); institutional address and ORCID to be confirmed
+^a^ Faculty of Dentistry, The University of Hong Kong, Hong Kong SAR, China
+
+^b^ The University of Hong Kong Shenzhen Institute of Research and Innovation, China
+
+^#^ Address correspondence to Shi Huang, shihuang@hku.hk. ORCID is to be confirmed.
 
 **Article type:** Methodology article
 
@@ -1127,11 +1131,11 @@ The authors declare that they have no competing interests.
 
 ### Funding
 
-[To be completed before submission.]
+This work was supported by the National Natural Science Fund of China (32572519).
 
 ### Authors' contributions
 
-[To be completed before submission using CRediT taxonomy and the final author initials.]
+[To be completed before submission using CRediT taxonomy and the final initials for Yufeng Zhang (YZ) and Shi Huang (SH).]
 
 ### Acknowledgements
 

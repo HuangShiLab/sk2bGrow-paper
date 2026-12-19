@@ -48,3 +48,16 @@ This round hardened the reviewed submission candidate without changing manuscrip
 | Additional file integration | PASS | Main manuscript cites and lists Additional file 2; rebuilt PDF contains the crosswalk statement. |
 | Artifact integrity | PASS | SHA-256SUMS validates the crosswalk; the 49-artifact release manifest verifies. |
 | Compliance status | PARTLY DONE | The crosswalk is generated, but full MIxS compliance still requires author completion of missing fields. |
+
+## Round 4 addendum: author, affiliation and funding metadata (2026-12-19)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Author list update | PASS | Main and Additional file 1 title pages now list Yufeng Zhang and Shi Huang only, matching the author metadata supplied on 2026-12-19. |
+| Affiliations | PASS | Faculty of Dentistry, The University of Hong Kong, Hong Kong SAR, China; and The University of Hong Kong Shenzhen Institute of Research and Innovation, China are inserted with superscripts a and b. |
+| Corresponding author | PASS | Shi Huang is marked with # and includes shihuang@hku.hk. |
+| Funding | PASS | National Natural Science Fund of China (32572519) is inserted in both manuscripts. |
+| Stale author names | PASS | Shuwen Hou, Jingyi Zhang and Fei Teng are absent from the current main manuscript, full benchmark compendium and cover letter. |
+| Rendered artifact verification | PASS | Main PDF page 1 visually inspected; PDF and DOCX text extraction confirms authors, affiliations, corresponding email and funding. |
+| Release integrity | PASS | 49-artifact SHA-256 manifest verified after rebuild. |
+| Remaining administrative blockers | OPEN | ORCID, all-author approval, CRediT roles, acknowledgements, saliva ethics committee/protocol, licence, Zenodo DOI, MIxS missing fields and funder-role statement remain unresolved. |

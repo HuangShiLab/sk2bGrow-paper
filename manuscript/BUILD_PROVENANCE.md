@@ -10,7 +10,7 @@ The manuscript separates two deliberately distinct environments:
    implementation commits listed in the manuscript.
 2. **Paper-figure/package state.** All committed figures and this submission
    package were regenerated locally from committed aggregate tables on
-   2026-12-17 after converting the main manuscript to Microbiome
+   2026-12-19 after author/funding metadata update and conversion the main manuscript to Microbiome
    methodology-article formatting and adding the PTR-mortality
    interpretation boundary, with the versions below. This state does
    **not** rerun sequencing analysis from raw reads.
