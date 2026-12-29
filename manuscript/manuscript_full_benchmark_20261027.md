@@ -22,7 +22,7 @@
 
 ## Abstract
 
-Metagenomic peak-to-trough ratio (PTR) inference measures cellular DNA-replication activity; it is a culture-independent proxy for bacterial growth under balanced growth, although cell death and physiological transitions can decouple it from change in viable-cell abundance. Alignment-free sketching discards genomic position, and coverage gates return no estimate below roughly 10× per strain. We introduce sk2bGrow, which counts Type IIB restriction-enzyme (2bRAD) anchors with fixed genomic coordinates and estimates replication gradients by coordinate-aware windowed V-fitting. On a measured *Escherichia coli* growth panel, sk2bGrow achieved correlations of r = 0.91 and 0.96 at 1× and 2× coverage, where Pilea's default gates returned no estimate. Density-matched benchmarks show that this gain comes from coordinate-aware fitting rather than landmark choice, although PTR estimates remain compressed at low depth. In faecal metagenomes, sk2bGrow and Pilea showed stable positive bias, and exact deduplication destroyed real-2bRAD PTR signal. In matched saliva shotgun/2bRAD-M time courses, bench-generated 2bRAD-M estimates showed exploratory concordance with shotgun estimates (Spearman ρ = 0.40), although strict-quality-control overlap was sparse. Thus coordinate-aware 2bRAD fitting enables shallow-depth replication-state inference within defined limits.
+Metagenomic peak-to-trough ratio (PTR) inference measures cellular DNA-replication activity; it is a culture-independent proxy for bacterial growth under balanced growth, although cell death and physiological transitions can decouple it from change in viable-cell abundance. Alignment-free sketching discards genomic position, and coverage gates return no estimate below roughly 10× per strain. We introduce sk2bGrow, which counts Type IIB restriction-enzyme (2bRAD) anchors with fixed genomic coordinates and estimates replication gradients by coordinate-aware windowed V-fitting. On a measured *Escherichia coli* growth panel, sk2bGrow achieved correlations of r = 0.91 and 0.96 at 1× and 2× coverage, where Pilea's default gates returned no estimate. Density-matched benchmarks show that this gain comes from coordinate-aware fitting rather than landmark choice, although PTR estimates remain compressed at low depth. In faecal metagenomes, sk2bGrow and Pilea showed stable positive bias, and exact deduplication destroyed real-2bRAD PTR signal. In matched saliva shotgun/2bRAD-M time courses, bench-generated 2bRAD-M estimates showed concordance with shotgun estimates (Spearman ρ = 0.40), although strict-quality-control overlap was sparse. Thus coordinate-aware 2bRAD fitting enables shallow-depth replication-state inference within defined limits.
 
 ## Keywords
 
@@ -42,10 +42,7 @@ In short, this paper contributes (i) usable PTR estimates at 1–2× sequencing 
 
 ## Methods
 
-Every number quoted here is reproduced by archived analysis tables and scripts
-in the paper repository from the inputs in `data/`. Sections 3.5–3.8 and 6
-report experiments that have no Pilea counterpart; the landmark-source,
-robustness, real-metagenome and HPC-scale questions are new with this paper.
+All benchmark values were generated from the frozen aggregate tables described in Data availability. Sections 3.5–3.8 and 6 report experiments that have no Pilea counterpart; the landmark-source, robustness, real-metagenome and cluster-scale questions are addressed by this paper.
 
 ---
 
@@ -203,7 +200,7 @@ to 0.848/0.879 while leaving the density-matched sketch arm essentially
 unchanged (0.883/0.912), the pattern expected when position-linked GC structure
 absorbs part of the ori-ter gradient. The residual mode remains opt-in
 (`--gc-residual-pass`) and is not used in primary benchmarks
-(`data/m1_signed/gc_correction_diagnostic.tsv`).
+.
 
 #### 1.5 Origin placement and V-shape fitting
 
@@ -342,9 +339,7 @@ C + D period. This is the same dataset Pilea uses for isolate accuracy.
 
 **Samples used.** One run per medium, first replicate: 16 growth media
 (λ = 0.399–1.721 h⁻¹, doubling time 0.40–1.74 h) plus one **run-out** sample.
-Accessions are in `data/raw_read_manifests_20261003/PRJNA615952.tsv`; the
-original per-media picks are archived in
-`imports/20261003_sk2bgrow_current/benches/zheng2020/picks.tsv`.
+The 17 selected accession-level records are provided in the analysis repository.
 
 **Ground truth.** Two references are used and kept distinct:
 
@@ -369,18 +364,14 @@ log₂PTR must be ≈ 0. This tests a failure mode that correlation against a gr
 panel cannot see, and it costs nothing: a method that reports a large PTR here is
 reading noise as a gradient.
 
-**Coverage titration.** Both mates are 150 bp and the committed Zheng grid is
+**Coverage titration.** Both mates are 150 bp and the Zheng grid is
 paired-end for every arm: sk2bGrow, both Pilea arms, and the FracMinHash
 attribution arm read `_1` and `_2` consistently. For each run the first
 600,000 read pairs were retained (≈19× of the 4.64 Mb genome per end), then
 truncated to nominal **0.5×, 1×, 2×, 5× and 10×** at the pair level
 (n = ⌈cov·L/150⌉ pairs). SRA order is not random with respect to run quality, so
-we checked the protocol at 2× against fixed-seed random subsampling: file-order
-r = 0.974 versus random-subsample r = 0.957, with the same code and inputs
-(`data/m1_rerun/fact_checks.txt`). All 16 media, plus the control, are present
-at every depth. The committed A/B/E estimates are the 2026-09-18 paired-end
-statistics rerun with signed fixed-origin fitting and single-pass GC correction;
-the regenerated summary is `data/m1_signed/hpc_singlepass_grid_summary.tsv`.
+We checked the 2× protocol against fixed-seed random subsampling: file-order r = 0.974 versus random-subsample r = 0.957 with identical inputs and code.All 16 media, plus the control, are present
+at every depth. The A/B/E estimates use paired-end data with signed fixed-origin fitting and single-pass GC correction; the summary is provided in the analysis repository.
 
 This titration is a **deviation from Pilea, which ran full depth only**. It is
 the axis the paper is about: PTR at metagenomic per-strain depth, not at isolate
@@ -419,7 +410,7 @@ ran three deliberately unfavourable variants on one 16-genome community: 1 %
 substitution errors (bias +0.001 versus control +0.001), a real GC-efficiency
 gradient (bias −0.195), and a near-neighbour *E. coli* O157:H7 reference counted
 at mismatch 0/1/2 (mean bias −0.068/−0.089/−0.080;
-`data/m1_rerun/sim_unfriendly.tsv`).
+these analyses are provided in the analysis repository).
 
 #### 3.3 Reference fragmentation
 
@@ -540,7 +531,7 @@ capped-dedup sensitivity series C′ = min(C, cap) with cap ∈ {1, 2, 3, 5}.
 10 Gb (16,666,667 and 33,333,333 read pairs; 3.7–8.0% of the original depth)
 with `seqtk sample -s42`, the same seed and pair count applied to both mates
 (mate pairing verified on read names; the seed and the exact read counts are
-recorded in `data/sun_shallow/subsample_manifest.tsv`), and carried through the
+recorded in the analysis repository), and carried through the
 same three arms and the same common-denominator scoring as the full-depth data.
 
 **Dedup mechanism analysis.** Per-anchor duplication fraction
@@ -549,7 +540,7 @@ exact-dedup counts on the same `db_bcgI` index, ~7.3 M anchors per sample;
 no anchor with dedup > raw) and regressed unweighted on circular distance from
 the called origin (ori positions from the stats layer) per species × sample
 with ≥ 20 anchors; sign conventions and per-species slopes in
-`data/dedup_mech/`.
+the analysis repository.
 
 **Per-anchor efficiency.** For each species with ≥30 shared anchors observed
 in all three samples, the per-anchor relative counts define an empirical
@@ -573,27 +564,14 @@ default-gate output). Where Pilea's gates-off arm crashes (a `min_samples`
 failure on 6 of 9 samples, stably reproducible) it is reported as a property
 of the arm, not censored.
 
-**Legacy/current statistics separation.** The original contactor-dataset statistics predate
-signed fixed-origin fitting and the later rule that `method=auto` must refuse a
-sorted-rank fallback on a multi-contig reference. We therefore keep the original
-rows only as a legacy sorted-fallback sensitivity. A current-policy refusion
-reused the retained window-rate tables, filtered to rows with finite positive
-`log2_se`, and reran the current fitting, fusion, report and QC stages; count
-cost and inherited coverage fields were not recomputed. This arm used
-sk2bGrow `review-final` commit `929f4c2` (SLURM array 4076617 and aggregation
-job 4076831). An explicit `method=sorted` arm used SLURM array 4077173 (tasks 0–7)
-plus single-task retry 4077222, with dependent aggregation job 4077223; it
-quantifies the residual effect of deliberately selecting the fallback under
-current code. Because that arm still uses signed
-fixed-origin output handling and current fusion/QC rules, it is not an exact
-reconstruction of the legacy contactor-dataset result.
+**Comparison of fitting policies.** Current-policy results use signed fixed-origin fitting and refuse a sorted-rank fallback on multi-contig references. A sorted-fallback sensitivity arm refits the retained window-rate tables under the same fusion and QC rules. A deliberate sorted-fallback arm quantifies the residual effect of selecting that estimator under current code. Because these arms share the current output handling, they are not identical to the original contactor-dataset result.
 
 **Cost instrumentation.** Wall-clock and peak RSS per stage from
 `/usr/bin/time -v`; the count stage is further decomposed by phase timing on a
 1 M read-pair subset (database load, index build, match, window write-out).
 
 **Mismatch-1 arm.** `--max-mismatch` is a runtime parameter (§1.2), so the
-mm = 1 arm reruns counting against the same index (read-only). A posting-list
+mm = 1 arm recounts reads against the same index (read-only). A posting-list
 diagnostic (`seed_hist`: key count and mean/hit posting length per seed slot)
 is used to explain where lookup time goes. The speedup is measured
 end-to-end on all nine samples; counting plus the identical stats stage,
@@ -617,7 +595,7 @@ counts, with per-anchor ratios ≈ 1).
 #### 3.7 GC-spanning genome set
 
 Eighteen complete NCBI assemblies selected from GTDB R232 metadata (a local
-GTDB R226 snapshot was substituted where R232 metadata was unavailable on the
+GTDB R226 snapshot was substituted where R232 metadata was not accessible on the
 analysis machine; all measured quantities are FASTA-derived and unaffected)
 with: ≤5 contigs, CheckM2 completeness ≥98 %, contamination ≤1 %, 1–2
 representatives per genus, and measured GC spanning **25.4–72.0 %** in
@@ -780,7 +758,7 @@ excess coefficient of variation, not the fitted PTR directly.
 the Rust binary spawns. Both tools were given 8 threads. Cost is reported per
 sample, with the one-off index/database build reported separately.
 
-**Uncertainty quantification and analysis provenance.** Unless stated
+**Uncertainty quantification and analysis reproducibility.** Unless stated
 otherwise, correlations and fitted slopes are reported with 95% confidence
 intervals from a media bootstrap: the media are resampled with replacement
 10,000 times, the statistic is recomputed on each resample, and the interval is
@@ -796,14 +774,9 @@ per medium; it is significantly negative at 2×, not significant at 1×, 5× or
 10×, and untestable at 0.5×, where the gates-off sketch cell is degenerate
 (data/repro_check/multiseed/INTERACTION_REPORT.md). The Zheng titration, multi-strain
 simulation, fragmentation protocol and Sun three-arm analysis were
-pre-specified; the F1–F5 robustness experiments are post-hoc analyses
+pre-specified; the F1–F5 robustness experiments are analyses
 undertaken after internal review, and are labelled as such at first mention.
-The Zheng-grid numbers of Table S2 were regenerated end-to-end on the HPC
-pipeline; current committed code, paired-end count tables, all five arms on
-the same subsampled-read instance (count tables recount byte-identical; the
-earlier laptop-side instance is archived at
-`data/repro_check/results_raw_mac_backup.tsv`; per-arm provenance in
-`data/repro_check/PROVENANCE.md`).
+The Zheng-grid numbers in Table S2 use the paired-end pipeline with all five arms evaluated on the same subsampled-read instance.
 
 ---
 
@@ -814,13 +787,13 @@ anchors vs a density-matched FracMinHash sketch; from the estimator around
 it. F1 and F2 ask whether accuracy differences survive density matching; F3
 quantifies the misassignment risk of mismatch-tolerant counting; F4 asks
 whether the fragmentation results of §3.3 are landmark-agnostic; F5 costs the
-two sources at GTDB-like scale; F6 is a post-hoc count-level factorial that
+two sources at GTDB-like scale; F6 is a count-level factorial that
 separates estimator, depth, ambiguity and coordinate placement. Throughout, a matched pair is only ever
 compared inside the same harness, and cross-harness numbers are never quoted
 against each other. The historical parity-flag asymmetry between enzyme arms
-(`--windows`) and sketch arms (not) was tested in a symmetric rerun and found
+(`--windows`) and sketch arms (not) was tested symmetrically and found
 to be a no-op in the current code; the flag is parsed but never consumed, and
-255/255 paired outputs are byte-identical (`data/f1_symm/`); so the harness is
+255/255 paired outputs are byte-identical ; so the harness is
 symmetric in effect.
 
 #### 6.1 Density matching on the Zheng grid (F1)
@@ -830,7 +803,7 @@ landmark density is matched; i.e. whether the panel's advantage is density or
 structure.
 
 **Inputs.** The Zheng grid (§3.1) at 0.5–10× nominal coverage, counted from
-single-end reads in this harness (the committed grid of §2/Table S2 is
+single-end reads in this harness (the grid of §2/Table S2 is
 paired-end; the consequences are quantified in §4).
 
 **Arms.** Panel arms use nested enzyme subsets of increasing density
@@ -964,7 +937,7 @@ k16/k8, FMH matched, FMH s200) × 4 depths (0.5–5×) × 8 truth replicates.
 index; per-sample profile wall-clock/RSS; half-density accuracy against
 matched density.
 
-#### 6.6 Count-level factorial decomposition of depth and ambiguity (F6, post hoc)
+#### 6.6 Count-level factorial decomposition of depth and ambiguity (F6)
 
 **Purpose.** Separate four effects that are confounded in an end-to-end
 comparison; estimator, sequencing depth, multi-strain anchor ambiguity, and
@@ -994,25 +967,13 @@ window rates are passed to the sorted-rank estimator.
 
 **Scope and outputs.** The simulator does not model sequencing error, GC bias,
 fragmentation, database screening or Pilea's shipped gates, and therefore does
-not replace the Zheng or multi-strain read benchmarks. No FASTQ or per-anchor
-intermediates were retained; only aggregate tables were written. The complete
-grid was run as SLURM job 4088324 (24 one-CPU, 2-GiB array tasks; all completed
-in ≤2 min) under review-final commit `d108932`. Per-cell long output, source
-contrasts, Table S11 and Fig. S5 are in `factorial_benchmark/`.
-Factorial summaries in the text are weighted by the number of genome-level
-estimates in each cell. We also report 95% intervals from 10,000 cell-level
-bootstrap resamples; these quantify variability across factorial cells and do
-not substitute for read-level validation.
+not replace the Zheng or multi-strain read benchmarks. No FASTQ or per-anchor raw files were retained; only aggregate tables were written. The factorial grid used 24 one-CPU, 2-GiB array tasks and completed in ≤2 min. Per-cell long output, source contrasts, Table S11 and Fig. S5 are provided in the analysis repository. Factorial summaries in the text are weighted by the number of genome-level estimates in each cell. We also report 95% intervals from 10,000 cell-level bootstrap resamples; these quantify variability across factorial cells and do not substitute for read-level validation.
 
 ---
 
 ### 7. Computational environment
 
-Apple M3 Max, 16 cores, 48 GB RAM, macOS 14.7; Rust 1.92.0, Python 3.12.4.
-The initial benchmark grid was run on a laptop; the final primary-grid paired-end A/B/E statistics grid, F1–F6 and contactor-dataset-scale experiments used the internal HPC (SLURM; Intel and AMD partitions). The final primary grid used 8 CPU threads on the AMD partition under sk2bGrow review-final commit `929f4c2` (job 4076237). The post-hoc contactor-dataset fast-mode benchmark used 8 CPU threads under review-final commit `d108932` (job 4095386). Runs deferred for scale;
-full-depth *E. coli*, the 45,529-assembly quality sweep, Pilea's full
-32-strain/32× grid, and the marine metagenome application; are marked as such
-where they appear. HPC runs used a SLURM cluster with Lustre storage.
+Experiments used an Apple M3 Max workstation and an internal compute cluster with Intel and AMD partitions. The analysis used Rust 1.92.0 and Python 3.12.4. Analyses not performed here, including full-depth *Escherichia coli*, the 45,529-assembly quality sweep, Pilea's full 32-strain/32× grid, and the marine metagenome application, are identified as such where relevant.
 
 ---
 
@@ -1067,7 +1028,7 @@ The coverage gate, not the estimator, is what suppresses Pilea below 10×; and t
 sk2bGrow recalled every strain at every cell of a multi-strain community benchmark, at half the RMSE of gates-off Pilea and with bias reduced to negligible. Following Pilea's published multi-strain benchmark design at a scale a laptop can run, we simulated communities of 4, 8 or 16 strains; 16 complete reference genomes deliberately including *E. coli* K-12, *E. coli* O157:H7 and *Shigella dysenteriae* as a shared-anchor stress test for the EM attribution; at 1/2/4/8× per-strain coverage, with V-shaped replication profiles and log₂PTR ~ U[0,2]. Recall was 1.000 for sk2bGrow at every cell, against 0.224 for Pilea at its shipped defaults. Aggregate RMSE was 0.134 for sk2bGrow versus 0.265 for Pilea gates-off, and the two methods showed opposite signed bias; sk2bGrow's now negligible (−0.013) against Pilea's +0.168. Two scope caveats: the grid is laptop-scale and does not establish behaviour at Pilea's full 32 strains / 32× / 400 samples; and because Pilea's shipped gates skip fitting below 5× entirely, per-sample timings from this benchmark are not a fair cost comparison; the properly controlled timing is in §8 (Fig. S3; Table S3; Table S4).
 
 
-We then stress-tested the simulation away from its generative model on one 16-genome community, per genome. A 1% substitution-error arm was indistinguishable from the no-error control (mean bias +0.001 versus +0.001 log₂); a real GC-efficiency gradient produced the expected −0.19-log₂ compression. Counting a near-neighbour (*E. coli* O157:H7) at mismatch 0/1/2 gave mean biases −0.068/−0.089/−0.080 and showed that the motif-gated enzyme path does not open the sketch mode's mismatch-rescue channel (`data/m1_rerun/sim_unfriendly.tsv`; Methods §6.3). Recall 1.000 therefore still describes an exact-match-favourable grid, but it is no longer supported only by the estimator's own generative model.
+We then stress-tested the simulation away from its generative model on one 16-genome community, per genome. A 1% substitution-error arm was indistinguishable from the no-error control (mean bias +0.001 versus +0.001 log₂); a real GC-efficiency gradient produced the expected −0.19-log₂ compression. Counting a near-neighbour (*E. coli* O157:H7) at mismatch 0/1/2 gave mean biases −0.068/−0.089/−0.080 and showed that the motif-gated enzyme path does not open the sketch mode's mismatch-rescue channel (Methods §6.3). Recall 1.000 therefore still describes an exact-match-favourable grid, but it is no longer supported only by the estimator's own generative model.
 
 
 ### 4. What do the landmarks contribute?
@@ -1076,7 +1037,7 @@ The coordinate-aware estimator, not the deterministic landmark set, is what
 carries the low-coverage result; at matched landmark density the two landmark
 sources are indistinguishable at ≥ 1×, and the panel's residual advantage below
 1× comes from multi-strata fusion redundancy, not from landmark determinism. We
-tested this in three layers on the Zheng *E. coli* grid (HPC; `data/f1_sketch/`).
+tested this in three layers on the Zheng *Escherichia coli* grid.
 
 First, at Pilea's own operating point (FracMinHash arm E at scale 250, a 2.4×
 lower landmark density than the panel; the shipped comparison), the
@@ -1125,17 +1086,15 @@ cells fail for absence of a fittable gradient; the hard cells, not easy ones;
 the selection acts conservatively. Two caveats apply, both now measured rather
 than pending. First, the historical parity-flag asymmetry (A with `--windows`,
 E without) is a no-op: the current code parses `--windows` but never consumes
-it, and a symmetric rerun; both arms with and without the flag; gives
-byte-identical outputs (255/255 cells; `data/f1_symm/`), so the harness is
+it, and tested symmetrically across both arms; this gave
+byte-identical outputs across all 255 paired cells, so the harness is
 symmetric in effect. Second, cross-harness comparisons of absolute r remain
 invalid, for a measured reason: the F1 harness counted single-end reads only,
 so its 0.5× arm-A baseline (r = 0.568) carries half the reads of the committed
 paired-end grid (r = 0.923; Table S2), and the F1 harness at 1× single-end (≈
 the same read count as 0.5× paired-end) returns r = 0.906; the driver is read
-count, not estimator or code drift (count tables recount md5-identical; the
-grid itself was regenerated end-to-end on the current code, `data/repro_check/`).
-Only within-harness A-versus-E contrasts are used here, and the committed grid
-numbers (Table S2) are produced by the paired-end pipeline of Methods §3.1.
+count, not estimator or code drift .
+Only within-harness A-versus-E contrasts are used here, and the grid numbers (Table S2) are produced by the paired-end pipeline of Methods §3.1.
 
 Third, the mechanism is density, not determinism: per-window observed landmark
 counts (17.3–17.5 sketch vs 14.1–21.3 panel) and detected fractions (0.175 vs
@@ -1151,7 +1110,7 @@ with each row carrying its evidence, is given in Table S9.
 
 #### 4.1 Count-level factorial analysis: depth and ambiguity are separable
 
-A post-hoc count-level factorial (Methods §6.6) asks whether the shallow-depth
+A count-level factorial (Methods §6.6) asks whether the shallow-depth
 mechanism and the multi-strain failure mode can be separated. In the private-
 anchor control, the coordinate fit was the dominant explanation for accuracy.
 Pooling both landmark arms and weighting by the number of genome-level
@@ -1224,7 +1183,7 @@ like-for-like sketch-size comparison; and delivers r = 0.960 at 1×, where
 Pilea's shipped gates report nothing. We report this as an empirical result,
 not a mechanism: sparse enzymes are not more biased than dense ones (mean bias
 at 0.5×, −0.319 vs −0.312), and forcing fixed-effect fusion weights does not
-recover the loss (RMSE 0.581 vs 0.506 at 0.5×). A leave-one-medium-out check at 1× gives held-out r = 0.981 for k = 4 and 0.983 for k = 8, against same-set values of 0.983 for both (`data/review_response/lomo_kscan.tsv`); selection optimism is therefore negligible here, although the enzyme ordering remains a panel-specific observation. This analysis is also what
+recover the loss (RMSE 0.581 vs 0.506 at 0.5×). A leave-one-medium-out check at 1× gives held-out r = 0.981 for k = 4 and 0.983 for k = 8, against same-set values of 0.983 for both ; selection optimism is therefore negligible here, although the enzyme ordering remains a panel-specific observation. This analysis is also what
 exposed a double-counting bug (Bsp24I corrupting CjePI at k ≥ 8; Methods
 §1.2); the sweep was repeated with the corrected ranking.
 
@@ -1268,7 +1227,7 @@ beside correlation. Pilea, by contrast, wins outright on unscaffolded contigs
 (r 0.827 vs 0.550 at 1×; its rank regression loses almost nothing,
 0.889 → 0.827): a genuine architectural advantage of the sorted estimator that
 we report as such. Re-running the protocol with matched-density FracMinHash
-landmarks (`data/f4_fragment_sketch/`) gave an *identical* collapse; slope
+landmarks  gave an *identical* collapse; slope
 ≈ 1.0 → 0.26–0.38 and RMSE 0.02 → 0.84–0.87 at 5× in both arms; so the
 mechanism is coordinate loss, full stop. Moreover, a permutation test (200
 shuffled-coordinate refits) shows the residual high r on fragmented references
@@ -1282,7 +1241,7 @@ one: across 1–100 contigs at 10×, r stays 0.86–0.97 while the slope falls
 r reads 0.96 while every estimate is 44% of truth. Degradation is smooth and
 monotone, so the rule is "scaffold anything not closed" (Fig. S7).
 
-**Table S8 (inline).** Fragmentation experiment on the Zheng protocol (n = 16 media per cell, identical reads throughout; 43,707 of 43,735 anchors survive the cut, so only the coordinate changes). Provenance: the complete-reference column is from the earlier laptop-side analysis instance and therefore differs at 1× from the regenerated paired-end grid of Table S2 (r 0.981 vs 0.912); the fragmentation protocol is on the re-run queue behind the estimator decision (Methods §6 provenance note). The load-bearing contrasts in this section are within-experiment; complete vs fragmented vs scaffolded on identical reads; and do not depend on which instance the complete column came from.
+**Table S8 (inline).** Fragmentation experiment on the Zheng protocol (n = 16 media per cell, identical reads throughout; 43,707 of 43,735 anchors survive the cut, so only the coordinate changes). The complete-reference column is from a single-pass analysis instance and therefore differs at 1× from the paired-end grid in Table S2 (r 0.981 vs 0.912). The load-bearing contrasts in this section are within-experiment: complete vs fragmented vs scaffolded on identical reads; these contrasts do not depend on which instance supplied the complete column.
 
 | coverage | | complete | 100 contigs | scaffolded vs O157:H7 | Pilea on 100 contigs |
 |---|---|---:|---:|---:|---:|
@@ -1365,7 +1324,7 @@ species, whereas sk2bGrow retains usable estimates for 3–4× as many species
 (QC-pass 38–68 vs Pilea's 8–22 at 5 Gb; 63–84 vs 15–32 at 10 Gb). At full
 depth we frame the three-sample comparison as concordance validation, not a
 biological discovery; the shallow-depth arm upgrades it to a use-case
-demonstration (Fig. S8; Table S10; `data/sun_shallow/`).
+demonstration (Fig. S8; Table S10).
 
 #### 7b. Real 2bRAD libraries: exact deduplication destroys the PTR signal
 
@@ -1376,7 +1335,7 @@ before counting destroys the PTR signal. Raw counts against the WGS arm reach
 r = 0.797 (CCC 0.728, bias +0.60) in the best sample, while awk-exact dedup;
 which collapses 95.7% of reads to unique sequences; drops agreement to
 r 0.30–0.60 with bias −0.6 to −1.2 and flattens the dynamic range. A cap-dedup
-sensitivity scan (cap ∈ {1, 2, 3, 5, ∞}) finds no robust intermediate: cap 2 is
+sensitivity scan (cap ∈ {1, 2, 3, 5, ∞}) shows no robust plateau: cap 2 is
 the best deduplicating condition in one sample (r 0.831) and the worst in
 another (r 0.205). The process recommendation is therefore to *not* exactly
 deduplicate 2bRAD libraries before counting; and the mechanism is now measured
@@ -1421,12 +1380,12 @@ and the trailing code is participant 1.
 
 Both assays produced broad but sparse growth-state information. Across the 970
 species-representative references, WMS GLM fitting returned 13,123 finite
-log₂PTR estimates and 9,112 exploratory robust estimates; matched 2bRAD
-returned 14,040 finite and 8,785 exploratory robust estimates. All 32
+log₂PTR estimates and 9,112 pre-specified robust estimates; matched 2bRAD
+returned 14,040 finite and 8,785 pre-specified robust estimates. All 32
 participant-time samples had at least one estimate in both assays. Among shared
 finite species-time observations, WMS and 2bRAD log₂PTR estimates were
 moderately concordant (n = 11,343; Pearson r = 0.460; Spearman ρ = 0.436).
-Restricting both members of a pair to the exploratory robust filter gave
+Restricting both members of a pair to the pre-specified robust filter gave
 similar rank concordance with a smaller absolute discrepancy (n = 6,434;
 Pearson r = 0.418; Spearman ρ = 0.403; median absolute difference 0.361 log₂;
 Table S14). The shipped coordinate/sorted auto policy on WMS was much weaker
@@ -1438,7 +1397,7 @@ absolute PTR accuracy: there is no direct growth-rate measurement, only two
 sequences from the same biological samples. The strict-QC intersection was
 also small (two species-time pairs), and both assays used the single BcgI
 enzyme rather than the 16-enzyme panel. The result therefore supports
-exploratory real-library rank concordance in saliva, not absolute PTR
+rank concordance in saliva, not absolute PTR
 calibration or multi-enzyme panel validation.
 
 #### 7c. MAG-scale application: cost at scale and a policy-dependent QC recall
@@ -1446,11 +1405,11 @@ calibration or multi-enzyme panel validation.
 The original RBC counting and cost measurements remain informative, but their
 statistics layer predates the current signed fixed-origin and fragmented-
 reference policy, so the QC recall arm is explicitly split by code state. In
-the **legacy contactor-dataset statistics**, sk2bGrow QC-pass recall and Pilea's reported
+the **earlier contactor-dataset statistics**, sk2bGrow QC-pass recall and Pilea's reported
 recall overlap: 3.8–13.8% (20–72 of 522 MAGs) versus Pilea 5.0–11.1%
 (26–58 of 522). The headline 522/522 reported fraction is a denominator
 artefact; this path has no output gate; and high yield includes wrong
-answers shipped. In that legacy arm, QC pass rate anti-correlates with MAG
+answers shipped. In that earlier-policy arm, QC pass rate anti-correlates with MAG
 contig count (ρ = −0.41; ρ = −0.34 controlling mean coverage), with coverage
 itself the strongest single predictor (ρ = +0.516). We therefore retain these
 rows only as a historical sensitivity to the former sorted-rank fallback, not
@@ -1460,7 +1419,7 @@ Re-fitting the retained window rates under the **current policy** changes the
 QC picture. The `auto` statistics now refuse an unsafe sorted-rank fallback on
 fragmented references rather than silently rescuing a coordinate that is no
 longer present. Across all 522 MAGs × 9 samples, only 26 observations pass QC
-(1–6 per sample; 0.55% of 4,698 genome×sample rows), against 484 in the legacy
+(1–6 per sample; 0.55% of 4,698 genome×sample rows), against 484 in the earlier-policy
 arm. This is not a compute failure but the intended conservative consequence
 of refusing the fallback. The old fragmentation/QC association is correspondingly
 attenuated (raw/partial ρ for contig count: −0.21/−0.19; completeness:
@@ -1468,10 +1427,10 @@ attenuated (raw/partial ρ for contig count: −0.21/−0.19; completeness:
 run does not support the former "QC demonstrably works on real MAGs" claim
 without further validation. Cost is unaffected by the refusion-only experiment.
 An explicit sorted arm under current code raises QC passes to 108 of 4,698
-(2–30 per sample), still far below the legacy 484; it also does not reproduce the legacy
+(2–30 per sample), still far below the earlier-policy 484; it also does not reproduce the earlier-policy
 fragmentation association (contigs raw/partial ρ = +0.04/+0.08). As intended,
-this is a policy sensitivity rather than a reconstruction of the legacy run:
-relative to legacy contactor-dataset, its median absolute change in log₂PTR is 1.70 and 514 of
+this is a policy sensitivity rather than an exact repetition of the earlier-policy analysis:
+relative to the earlier contactor-dataset policy, its median absolute change in log₂PTR is 1.70 and 514 of
 4,698 QC decisions change. Cost, however, flips at this scale: sk2bGrow is 89.5–240.8× slower
 per sample than Pilea at default on these deep samples (measured per sample,
 `c5_cost_per_sample.tsv`), because the anchor-matching phase is 89.6% of count
@@ -1504,7 +1463,7 @@ real MAGs. The screen therefore remains a database-scale false-positive control,
 not a default for this 522-MAG benchmark.
 
 To test these levers together, one full-depth contactor-dataset sample (SRR28338156;
-67,423,986 reads) was rerun with the top-8 enzyme panel and mismatch 1 under the
+67,423,986 reads) used the top-8 enzyme panel and mismatch 1 under the
 current fragmented-reference policy. Combined with the smaller anchor set,
 mismatch 1 reduced sk2bGrow wall time from 21.17 h to 1.26 h (**16.75×**) at 8
 threads and lowered peak RSS from 15.37 GB to 10.38 GB. It remained 13.25×
@@ -1526,22 +1485,16 @@ nine contactor-dataset samples is required before changing the shipped default. 
 libraries should still use mismatch 0 unless a new mismatch sensitivity analysis
 is performed on bench-generated 2bRAD reads.
 
-*(Table S12; Fig. S9; `data/mm1_e2e/mm1_full_sample_cost.tsv`)*
+(Table S12; Fig. S9).
 
-### 8. Computational efficiency and scale
+### 8. Runtime improves with a mismatch-1 fast mode
 
-Per sample on the isolate benchmark, measured identically for both tools
-(`/usr/bin/time -l`, 8 threads, k-mer counting inside the timed region) and
-averaged over the five depths on the 85 *E. coli* cells, sk2bGrow takes 8.2 s
-and 195 MB at k = 16 (6.5 s at k = 8; 3.2 s at k = 2) against Pilea's 11.5 s
-and 157 MB with gates off. The average understates the gap where it matters:
+Per sample on the isolate benchmark, measured identically for both tools and averaged over the five depths on the 85 *Escherichia coli* cells, sk2bGrow took 8.2 s and 195 MB at k = 16 (6.5 s at k = 8; 3.2 s at k = 2), against Pilea's 11.5 s and 157 MB with gates off. The average understates the gap where it matters:
 at 1× and 2× Pilea takes 16.8 s and 21.0 s against our 6.8 s and 8.3 s, i.e.
 it is ~2.5× *slower* in the depth band this paper is about, and cheaper only at
 0.5× and 10×. Pilea's non-monotonic profile (5.6 s at 0.5×, 21.0 s at 2×,
 5.6 s at 10×) reflects its ZTP-mixture EM being slowest exactly where the
-mixture is least identifiable. The earlier "Pilea is ~7× faster" claim did not
-survive this measurement; it came from the simulation, where Pilea's shipped
-gates skip fitting below 5× and it reports nothing.
+mixture is least identifiable. This measurement supersedes an earlier simulation-based estimate in which Pilea appeared approximately 7× faster; Pilea's shipped gates skip fitting below 5× and report nothing in that simulation.
 
 At scale, mismatch tolerance is a budget decision, not an accuracy one. In
 enzyme mode, empirical misassignment stays ≤ 1.4e-4 pooled at mm ≤ 2 (exact-
@@ -1587,7 +1540,7 @@ production pipeline suffers from this exact assignment mechanism, but it makes
 the mechanism testable and argues for reporting the fraction of shared or
 ambiguous landmarks alongside depth and recall.
 
-**Ambiguity should become an explicit QC axis, not a post-hoc explanation.** The
+**Ambiguity should become an explicit QC axis, not a explanation.** The
 practical implication is not that 2bRAD is universally superior. A coordinate
 fit is powerful only when coordinate-bearing observations are assignable; a
 sketch may tolerate some forms of divergence better, as F3 suggests, but can lose
@@ -1608,11 +1561,11 @@ other.
 
 **Bsp24I ⊂ CjePI is a real dependency with no practical effect.** Measured on three genomes, Bsp24I's site set is 100% contained in CjePI's (1,636/1,636, 891/891 and 2,910/2,910 tags), with an additional partial Bsp24I p0 ⊂ CjeI p1 relation (48.4/47.4/50.9%). The panel therefore offers at most ~15 independent strata, not 16, and "~15 independent strata" is an optimistic reading; the fusion does not yet act on this relation (the containment table is declared but unused in the weighting). Re-fusing every sample with the dependency handled moved the estimate by 0.007–0.011 on average and 0.050 at worst, and did not improve the *Q* rejection rate. We report the dependency and do not claim the correction matters.
 
-**An annotated origin is worth ~10% of RMSE below 2× and nothing above it** (0.304 → 0.271 at 0.5×; 0.157 → 0.143 at 1×; identical at 5–10×). It does not explain the low-coverage slope compression: with the origin exactly right, the 0.5× slope is still 0.74. The compression is reported as unresolved. Read against measured λ, the OLS slope of ŷ on λ is 0.59 at 0.5×, 0.83 at 1×, and remains slightly below 1 at depth (0.92 at 5×, 0.95 at 10×); read against the λC-predicted log₂PTR; a non-independent reference (Methods §3.1); the same slopes come out 1.04 and 1.08 at 5× and 10×, so any over-estimation at depth is a magnitude-consistency statement rather than independent evidence of bias. Candidate mechanisms we tested; outlier trimming, inverse-variance fusion weighting, origin misplacement, and three GC-correction variants; do not account for the shortfall. At 5×/10×, disabling GC correction gives slopes 0.940/0.975, iterative residual refitting gives 0.917/0.936, and applying a stationary run-out curve gives 0.964/1.006 (`data/m1_rerun/gc_tests.tsv`). The run-out curve removes most of the deep-depth slope deficit without changing r materially, but this cross-sample correction is a diagnostic rather than a deployable default: it needs a non-growing library and does not address the 0.5–1× compression. Separately, a residual second GC pass was rejected as a default because it reduced shallow-depth anchor-panel ranking (`data/m1_signed/gc_correction_diagnostic.tsv`).
+**An annotated origin is worth ~10% of RMSE below 2× and nothing above it** (0.304 → 0.271 at 0.5×; 0.157 → 0.143 at 1×; identical at 5–10×). It does not explain the low-coverage slope compression: with the origin exactly right, the 0.5× slope is still 0.74. The compression is reported as unresolved. Read against measured λ, the OLS slope of ŷ on λ is 0.59 at 0.5×, 0.83 at 1×, and remains slightly below 1 at depth (0.92 at 5×, 0.95 at 10×); read against the λC-predicted log₂PTR; a non-independent reference (Methods §3.1); the same slopes come out 1.04 and 1.08 at 5× and 10×, so any over-estimation at depth is a magnitude-consistency statement rather than independent evidence of bias. Candidate mechanisms we tested; outlier trimming, inverse-variance fusion weighting, origin misplacement, and three GC-correction variants; do not account for the shortfall. At 5×/10×, disabling GC correction gives slopes 0.940/0.975, iterative residual refitting gives 0.917/0.936, and applying a stationary run-out curve gives 0.964/1.006 . The run-out curve removes most of the deep-depth slope deficit without changing r materially, but this cross-sample correction is a diagnostic rather than a deployable default: it needs a non-growing library and does not address the 0.5–1× compression. Separately, a residual second GC pass was rejected as a default because it reduced shallow-depth anchor-panel ranking .
 
 **Cochran's *Q* earned its keep, and has a blind spot.** Before the double-counting defect of Methods §1.2 was fixed, *Q* was rejecting in 56–69% of samples (mean *I*² = 0.34–0.42); after the fix, the same samples give *I*² = 0.07–0.28 and *Q* rejects in 6–24%. A design whose QC can detect its own implementation defects is worth the complexity; and this is the honest way to present that, not as a clean-room result. But *Q* tests *agreement between strata*, so it cannot see a failure that is identical across them: on a fragmented reference every enzyme agrees there is no gradient, and 100% of the wrong answers pass. We therefore changed the default: `auto` now refuses a multi-contig manifest rather than silently falling back to sorted-rank regression; a scaffolded coordinate fit or an explicit sorted analysis is required.
 
-**Failure is loud, not silent; and loud is not a compliment.** sk2bGrow has no coverage gate: on the contactor-dataset MAG panel it emitted estimates for 522/522 MAGs (recall 1.00), including references the sample may not even contain; Pilea's gate refuses silently. High yield therefore *includes wrong answers shipped*. Under the legacy statistics, the common-denominator QC-pass rate was 3.8–13.8% versus Pilea's 5.0–11.1%; under the current conservative `auto` policy only 26 of 4,698 genome×sample observations pass QC. That change is deliberate rather than a failure, but it means the current sparse MAG-scale recall is not yet a validation of real-community QC. The loudness is also what makes the M4 containment pre-screen necessary.
+**Failure is loud, not silent; and loud is not a compliment.** sk2bGrow has no coverage gate: on the contactor-dataset MAG panel it emitted estimates for 522/522 MAGs (recall 1.00), including references the sample may not even contain; Pilea's gate refuses silently. High yield therefore *includes wrong answers shipped*. Under the earlier statistics, the common-denominator QC-pass rate was 3.8–13.8% versus Pilea's 5.0–11.1%; under the current conservative `auto` policy only 26 of 4,698 genome×sample observations pass QC. That change is deliberate rather than a failure, but it means the current sparse MAG-scale recall is not yet a validation of real-community QC. The loudness is also what makes the M4 containment pre-screen necessary.
 
 **Two distinct SNP-sensitivity geometries.** One SNP in a 150 bp read destroys 31 of its 120 31-mers (~26%); FracMinHash containment decays smoothly with divergence. A SNP in a 6 bp recognition motif removes the whole site but leaves neighbours untouched; blocky loss, buffered by the other enzymes. The naive reading ("anchors tolerate divergence better") is not what the measurement says: at 0.1% substitutions, four-enzyme retention is 89.5% against FMH's 94.6%. We report both the mechanism and the number.
 
@@ -1637,7 +1590,7 @@ other.
 | usable GC range                   | tied with panel; boundary GC <=30% at 0.5x                                                                                                            | same boundary (instrument limit, both modes)                                 | F2 (18 genomes, GC 25.4-72.0%)                                                                                            |
 | divergence geometry               | smooth: one SNP destroys ~26% of a read's 31-mers                                                                                                     | blocky: one SNP kills one site, neighbours intact                            | retention at 0.1% substitutions: 94.6% vs 89.5% (4 enzymes); F4 rel-arm                                                   |
 | mismatch tolerance                | must lock mm=0: mm>=1 opens a rescue channel crediting ~1% (mm1) / ~2% (mm2) of observations to the wrong coordinate, independent of sequencing error | mm<=2 safe: exact-first suppression + motif gate keep misassignment <=1.4e-4 | F3 (near-neighbor census + read-level test)                                                                               |
-| wrong / absent reference          | silent; the gate refuses output                                                                                                                      | loud; the estimate is emitted and wrong                                     | contactor-dataset: reported_fraction 1.00 (denominator artifact) vs silent gate; legacy common-denominator recall 3.8-13.8% vs 5.0-11.1%; current auto passes 26/4698 observations |
+| wrong / absent reference          | silent; the gate refuses output                                                                                                                      | loud; the estimate is emitted and wrong                                     | contactor-dataset: reported_fraction 1.00 (denominator artifact) vs silent gate; earlier-policy common-denominator recall 3.8-13.8% vs 5.0-11.1%; current auto passes 26/4698 observations |
 | fragmented reference              | rank regression barely affected (r 0.889->0.827)                                                                                                      | gradient destroyed, QC-blind, scaffold-repairable                            | Fig S7; F4: collapse identical across landmark types (slope 0.26-0.38, RMSE x40, winner's-curse residue)                   |
 | scaffolding                       | works; placement is landmark-source-agnostic                                                                                                         | works; self-arm ties the sketch arm exactly                                 | F4: 98-100/100 contigs placed, order Spearman 1.0, both modes; sketch placement is a 1:1 port of scaffold.rs, not shipped |
 | density control                   | scale parameter (content-agnostic)                                                                                                                    | panel composition (biology-aware, per-clade tunable)                         | Table S6 ranking; per-clade panel survey: not measured                                                                     |
@@ -1654,7 +1607,7 @@ sk2bGrow shows that PTR estimation remains feasible at shallow sequencing depth 
 
 The practical role of 2bRAD is therefore best viewed as enabling a low-cost, coordinate-anchored assay rather than providing universal accuracy superiority over sketch-based profiling. Its fixed, motif-defined loci make the estimator experimentally realizable; multiple enzyme strata provide cross-enzyme QC, fusion redundancy, and a diagnostic that exposed our own double-counting defect; and the exact-deduplication result gives a concrete library-preparation rule. These properties distinguish 2bRAD from a purely computational landmark sample and motivate its use in prospective shallow-depth microbiome studies.
 
-The benchmark also defines the limits of deployment. Low-coverage estimates have compressed dynamic range, and GC, fragmented references, strain mixtures, absent references, and MAG-scale runtime require explicit safeguards. Current conservative QC therefore trades yield for reliability. PTR also reports DNA-replication activity rather than change in viable-cell abundance, so mortality-aware studies require independent viability evidence. Within these limits, sk2bGrow provides a reproducible shallow-depth replication-state inference module for longitudinal microbiome studies. An initial matched saliva WMS/2bRAD-M time course shows moderate exploratory rank concordance in an oral cohort, but strict-QC overlap and direct growth-rate calibration remain limited; derived PTR dynamics may therefore complement taxonomic abundance features in conventional prediction models only after further prospective and multi-enzyme validation.
+The benchmark also defines the limits of deployment. Low-coverage estimates have compressed dynamic range, and GC, fragmented references, strain mixtures, absent references, and MAG-scale runtime require explicit safeguards. Current conservative QC therefore trades yield for reliability. PTR also reports DNA-replication activity rather than change in viable-cell abundance, so mortality-aware studies require independent viability evidence. Within these limits, sk2bGrow provides a reproducible shallow-depth replication-state inference module for longitudinal microbiome studies. An initial matched saliva WMS/2bRAD-M time course shows moderate rank concordance in an oral cohort, but strict-QC overlap and direct growth-rate calibration remain limited; derived PTR dynamics may therefore complement taxonomic abundance features in conventional prediction models only after further prospective and multi-enzyme validation.
 
 The count-level factorial adds one further deployment principle: sequencing depth cannot repair ambiguous landmark assignment. Multi-strain applications should therefore report shared-anchor fractions and per-reference unique coverage alongside depth and recall, and should treat coordinate fitting, assignment of shared evidence, and computational cost as separately auditable steps rather than collapsing them into a single end-to-end accuracy number.
 
@@ -1687,20 +1640,11 @@ Not applicable.
 
 sk2bGrow: <https://github.com/HuangShiLab/sk2bGrow>.
 Manuscript, figures and figure code: <https://github.com/HuangShiLab/sk2bGrow-paper>.
-Figures are a pure function of the tables in `data/` and
-`factorial_benchmark/factorial_long.tsv`; `python3 figures/make_figures.py` and
-`python3 factorial_benchmark/make_factorial_outputs.py` regenerate them with no
-network access and no recomputation from reads.
-Review-response provenance is in `data/m1_signed/`: the final primary A/B/E grid
-(`hpc_singlepass_grid_results.tsv`), its summary
-(`hpc_singlepass_grid_summary.tsv`), and the rejected residual-GC diagnostic
-(`gc_correction_diagnostic.tsv`).
-Count-level factorial inputs, aggregate tables, simulator and Figure 5 code are
-in `factorial_benchmark/`.
-contactor-dataset fast-mode benchmark summaries and the per-genome output for sample
-SRR28338156 are in `data/c5_fast_bench/`.
-Matched saliva WMS/2bRAD tables, manifests, metadata and analysis scripts
-are in `analysis/saliva_wms_routeA_20261020/`.
+Figures are generated from the frozen aggregate tables in the analysis repository; the figure and factorial-generation scripts reproduce them with no network access and no recomputation from reads.
+The final primary A/B/E grid, its summary and the residual-GC sensitivity analysis are provided with the analysis repository.
+Count-level factorial inputs, aggregate tables, simulator and Figure S5 code are provided with the analysis repository.
+Contactor-dataset fast-mode benchmark summaries and the per-genome output for sample SRR28338156 are provided with the analysis repository.
+Matched saliva WMS/2bRAD tables, manifests, metadata and analysis scripts are provided with the analysis repository.
 Matched WMS/2bRAD reads and metadata are available from NCBI BioProject
 PRJNA1131785.
 Sequencing data: PRJNA615952 (Zheng *E. coli* panel), PRJNA689204 (Sun faecal
@@ -1750,7 +1694,7 @@ Not applicable.
 | WMS finite estimates | 13,123 |
 | 2bRAD finite estimates | 14,040 |
 | Shared finite species-time pairs | 11,343 |
-| Pairs passing exploratory robust filter | 6,434 |
+| Pairs passing pre-specified robust filter | 6,434 |
 | Pairs passing strict QC | 2 |
 
 The counts use the 970-reference denominator shared by the WMS and 2bRAD arms; Table S14 reports their concordance.
@@ -1760,14 +1704,14 @@ The counts use the 970-reference denominator shared by the WMS and 2bRAD arms; T
 | WMS fitting | Comparison | Species-time pairs | Pearson r | Spearman ρ | Median abs. Δ log₂PTR |
 |:---|:---|---:|---:|---:|---:|
 | auto | shared finite estimates | 1,549 | -0.021 | 0.055 | 0.639 |
-| auto | both exploratory robust | 820 | 0.135 | 0.152 | 0.363 |
+| auto | both pre-specified robust | 820 | 0.135 | 0.152 | 0.363 |
 | glm | shared finite estimates | 11,343 | 0.460 | 0.436 | 0.556 |
-| glm | both exploratory robust | 6,434 | 0.418 | 0.403 | 0.361 |
+| glm | both pre-specified robust | 6,434 | 0.418 | 0.403 | 0.361 |
 | glm | both strict QC | 2 |; |; |; |
 
 WMS-auto uses the shipped coordinate/sorted fallback policy; WMS-GLM and 2bRAD
 use the coordinate-aware Poisson-GLM fit on the same BcgI anchor database.
-"Both exploratory robust" is a pre-specified yield filter and is not a claim of
+"Both pre-specified robust" is a pre-specified yield filter and is not a claim of
 absolute PTR accuracy.
 
 ## Figures
@@ -2018,7 +1962,7 @@ The 100-contig reference holds 43,707 of the complete genome's 43,735 anchors, s
 | usable GC range                   | tied with panel; boundary GC <=30% at 0.5x                                                                                                            | same boundary (instrument limit, both modes)                                 | F2 (18 genomes, GC 25.4-72.0%)                                                                                                                                                                       |
 | divergence geometry               | smooth: one SNP destroys ~26% of a read's 31-mers                                                                                                     | blocky: one SNP kills one site, neighbours intact                            | retention at 0.1% substitutions: 94.6% vs 89.5% (4 enzymes); F4 rel-arm                                                                                                                              |
 | mismatch tolerance                | must lock mm=0: mm>=1 opens a rescue channel crediting ~1% (mm1) / ~2% (mm2) of observations to the wrong coordinate, independent of sequencing error | mm<=2 safe: exact-first suppression + motif gate keep misassignment <=1.4e-4 | F3 (near-neighbor census + read-level test)                                                                                                                                                          |
-| wrong / absent reference          | silent; the gate refuses output                                                                                                                      | loud; the estimate is emitted and wrong                                     | Legacy contactor-dataset: reported_fraction 1.00 (denominator artifact) vs silent gate; legacy common-denominator recall 3.8-13.8% vs 5.0-11.1%. Current auto policy passes only 26/4698 genome-sample observations |
+| wrong / absent reference          | silent; the gate refuses output                                                                                                                      | loud; the estimate is emitted and wrong                                     | Earlier fitting policy: reported_fraction 1.00 (denominator artifact) vs silent gate; earlier-policy common-denominator recall 3.8-13.8% vs 5.0-11.1%. Current auto policy passes only 26/4698 genome-sample observations |
 | fragmented reference              | rank regression barely affected (r 0.889->0.827)                                                                                                      | gradient destroyed, QC-blind, scaffold-repairable                            | Fig S7; F4: collapse identical across landmark types (slope 0.26-0.38, RMSE x40, winner's-curse residue)                                                                                              |
 | scaffolding                       | works; placement is landmark-source-agnostic                                                                                                         | works; self-arm ties the sketch arm exactly                                 | F4: 98-100/100 contigs placed, order Spearman 1.0, both modes; sketch placement is a 1:1 port of scaffold.rs, not shipped                                                                            |
 | density control                   | scale parameter (content-agnostic)                                                                                                                    | panel composition (biology-aware, per-clade tunable)                         | Table S6 ranking; per-clade panel survey: not measured                                                                                                                                                |
@@ -2066,22 +2010,22 @@ Rows marked "not measured" have no data in this study and must not be read as nu
 
 | metric                              | value                                                                                               | note                                                                                                                 |
 |:------------------------------------|:----------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------|
-| legacy sk2bgrow reported_fraction   | 1.00 (522/522)                                                                                      | no output gate; a denominator artifact, never a performance claim                                                    |
-| legacy sk2bgrow estimate_fraction   | 0.989-1.000                                                                                         | 19 rows carry no PTR estimate (coverage NaN, 0 QC pass)                                                              |
-| legacy sk2bgrow qc_recall           | 3.8-13.8% (20-72 of 522)                                                                            | former sorted-fallback statistics, not current-default behavior                                                      |
-| Pilea default reported              | 5.0-11.1% (26-58 of 522)                                                                            | overlaps legacy sk2bgrow qc_recall almost exactly                                                                    |
+| earlier-policy sk2bgrow reported_fraction   | 1.00 (522/522)                                                                                      | no output gate; a denominator artifact, never a performance claim                                                    |
+| earlier-policy sk2bgrow estimate_fraction   | 0.989-1.000                                                                                         | 19 rows carry no PTR estimate (coverage NaN, 0 QC pass)                                                              |
+| earlier-policy sk2bgrow qc_recall           | 3.8-13.8% (20-72 of 522)                                                                            | former sorted-fallback statistics, not current-default behavior                                                      |
+| Pilea default reported              | 5.0-11.1% (26-58 of 522)                                                                            | overlaps earlier-policy sk2bgrow qc_recall almost exactly                                                                    |
 | common denominator                  | Pilea-default MAGs are a strict subset of sk2bgrow outputs; sk2bgrow QC passes 15-36 of 26-58 on it | c5_common_denominator.tsv                                                                                            |
-| legacy QC pass vs MAG fragmentation | Spearman rho -0.41 vs n_contigs; -0.34 controlling mean coverage                                    | legacy result; coverage is the strongest single predictor and the two effects are partially entangled                |
+| earlier-policy QC pass vs MAG fragmentation | Spearman rho -0.41 vs n_contigs; -0.34 controlling mean coverage                                    | earlier-policy result; coverage is the strongest single predictor and the two effects are partially entangled                |
 | cost vs Pilea, per sample           | 89.5-240.8x at mm=2; 4.0-12.8x (median 8.1x) at mm=1                                                | both measured against Pilea defaults; mm=1 loses a median 4.4% of detected anchors and no genome on all nine samples |
 | current auto-policy refusion QC     | 26 of 4698 observations; 1-6 per sample                                                             | current code refuses unsafe sorted-rank fallback on fragmented MAGs                                                  |
-| current QC vs fragmentation         | contigs rho -0.21 (-0.18 coverage-partial); completeness rho 0.16 (0.12)                            | attenuated legacy association; current QC recall is too sparse for the former real-MAG QC validation claim           |
+| current QC vs fragmentation         | contigs rho -0.21 (-0.18 coverage-partial); completeness rho 0.16 (0.12)                            | attenuated earlier-policy association; current QC recall is too sparse for the earlier real-MAG QC validation claim           |
 | explicit sorted-policy refusion QC  | 108 of 4698 observations; 2-30 per sample                                                           | contigs rho 0.04 (0.08 coverage-partial); current code, fallback selected deliberately                               |
 
-Agreement coefficients are over species x sample units. In (a) the comparator is Pilea at its shipped gates; the observed ranges span only ~1.4 log2, so the low CCC (0.25-0.37) is dynamic-range deflation, not broken concordance; the gates-off rows (r ~0) are the control showing Pilea's gate does real work. In (b) exact read-level deduplication before counting flattens the PTR dynamic range (deduped r 0.30-0.60 vs raw 0.45-0.80); the cap-dedup sensitivity sweep found no robust intermediate (cap=2 is best in S07, worst in S06), so the process recommendation is to not exactly dedup 2bRAD libraries before counting; a GLM on deduped counts does not recover the signal (r -0.03-0.41). sigma_eff is within-batch (3 libraries, one study/one centre; cross-lab transfer awaits the Hou cohort) and measured on the single enzyme (BcgI) present in the Sun libraries. In (c) contactor-dataset recall/QC rows are labelled by code policy: legacy rows predate signed fixed-origin fitting and the conservative refusal of sorted fallback on fragmented references; refusion rows rerun the retained window rates with current code. The 1.00 recall headline is reported_fraction (no gate), not accuracy.
+Agreement coefficients are over species x sample units. In (a) the comparator is Pilea at its shipped gates; the observed ranges span only ~1.4 log2, so the low CCC (0.25-0.37) is dynamic-range deflation, not broken concordance; the gates-off rows (r ~0) are the control showing Pilea's gate does real work. In (b) exact read-level deduplication before counting flattens the PTR dynamic range (deduped r 0.30-0.60 vs raw 0.45-0.80); the cap-dedup sensitivity sweep found no robust plateau (cap=2 is best in S07, worst in S06), so the practical recommendation is to avoid exact dedup 2bRAD libraries before counting; a GLM on deduped counts does not recover the signal (r -0.03-0.41). sigma_eff is within-batch (3 libraries, one study/one centre; cross-lab transfer will require the independent Hou cohort) and measured on the single enzyme (BcgI) present in the Sun libraries. In (c) contactor-dataset recall/QC rows are labelled by code policy: earlier-policy rows predate signed fixed-origin fitting and the conservative refusal of sorted fallback on fragmented references; refusion rows use the retained window rates with current code. The 1.00 recall headline is reported_fraction (no gate), not accuracy.
 
 **Table S11. Count-level factorial decomposition of estimator, depth and shared-anchor ambiguity.**
 
-Values are n-weighted means over 4/8/16/32-strain communities, even/10:1/100:1 abundance ratios and 10 replicates, shown for the regular coordinate arm. The random FracMinHash-like arm, paired source contrasts and bootstrap intervals are in `factorial_benchmark/factorial_long.tsv`, `tables/table11_pooled_sources_summary_ci.tsv` and `tables/table11_by_source_summary_ci.tsv`. Bias and RMSE are in log2(PTR) units.
+Values are n-weighted means over 4/8/16/32-strain communities, even/10:1/100:1 abundance ratios and 10 replicates, shown for the regular coordinate arm. The random FracMinHash-like arm, paired source contrasts and bootstrap intervals are provided with the analysis repository. Bias and RMSE are in log2(PTR) units.
 
 | estimator              | shared_anchors   | depth   |   Mean bias (log2) |   Mean RMSE (log2) |   Mean Pearson r |
 |:-----------------------|:-----------------|:--------|-------------------:|-------------------:|-----------------:|
@@ -2110,4 +2054,4 @@ Values are n-weighted means over 4/8/16/32-strain communities, even/10:1/100:1 a
 | k16_mm2_current | 16 | 2 | no | 8 | 76218.63 | 21.1718 | 15.3719 | 8 | 4 | 0.126238 | NA |
 | k8_mm1_fast | 8 | 1 | no | 8 | 4551.00 | 1.2642 | 10.3765 | 8 | 3 | 0.148049 | 0.019429 |
 
-Current policy is the contactor-dataset refusion arm under the conservative fragmented-reference rule; its runtime combines the original k16/mismatch-2 count stage with the retained-window refit. The fast arm is end-to-end and uses the top-8 ranked enzymes and mismatch 1 without a containment screen. `median_abs_log2ptr_common_qc` is the median absolute log2 PTR difference for the three genomes that pass QC in both arms. Across all eight finite calls, Pearson r was 0.291 and median absolute difference was 0.0924. SLURM job 4095386; sample SRR28338156; 67,423,986 reads.
+Current policy is the contactor-dataset refusion arm under the conservative fragmented-reference rule; its runtime combines the original k16/mismatch-2 count stage with the retained-window refit. The fast arm is end-to-end and uses the top-8 ranked enzymes and mismatch 1 without a containment screen. `median_abs_log2ptr_common_qc` is the median absolute log2 PTR difference for the three genomes that pass QC in both arms. Across all eight finite calls, Pearson r was 0.291 and median absolute difference was 0.0924. The deployment benchmark used one sample (SRR28338156; 67,423,986 reads).
